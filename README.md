@@ -2,7 +2,7 @@
 
 # UNO Tracker
 
-Tap Aqib, Ammad, or Tahir to record the winner of a round. The scoreboard shows each player’s wins and total cards drawn. **Undo** removes the latest win or draw. **New game** clears the scoreboard and the active stack after you confirm.
+Tap Aqib, Ammad, or Tahir to record the winner of a round. The scoreboard shows each player’s wins and total cards drawn. **Undo** clears an active stack first. With an empty stack, it removes the latest win or draw. **New game** clears the scoreboard and the active stack after you confirm.
 
 ## Voice
 
@@ -13,10 +13,10 @@ Tap **Mic** and allow microphone access when prompted.
 | “Ammad one,” “Tahir wins,” or a player’s name | Record a win. **1** and **won** also work after a name. |
 | “Plus two,” “plus 2,” “+2,” “+ 2,” or “draw two” | Add two cards to the stack. |
 | “Plus four,” “plus 4,” “+4,” “+ 4,” “draw four,” or “wild draw four” | Add four cards to the stack. |
-| “Tahir plus two” or “Ammad draw four” | Add to the stack and highlight the named player. A name can precede any stack phrase except “wild draw four.” |
+| “Tahir plus two” or “Ammad wild draw four” | Add to the stack and highlight the named player. A name can precede any stack phrase. |
 | “Aqib takes,” “Aqib draws,” or “Aqib picks up” | Record the entire stack as cards drawn by that player and clear the stack. |
-| “Stop” or “cancel” | Clear the stack. |
-| “Undo” | Remove the latest win or draw. |
+| “Stop” or “cancel” | Clear the stack or show “No stack to clear.” |
+| “Undo” | Clear an active stack, or remove the latest win or draw if the stack is empty. |
 | “Score” or “total” | Read each player’s wins and cards drawn. |
 | “New game” | Open the reset dialog. Cancel or confirm with the dialog buttons. |
 
@@ -26,7 +26,7 @@ The mic remains on between phrases until you turn it off. It pauses while feedba
 
 ## Local scores
 
-Wins and draws use the browser’s `uno.v2` local storage. If only a valid `uno.v1` record exists, the app copies its wins to `uno.v2` and keeps the original. If a stored record is invalid, the app warns you, attempts to back up the raw record under a timestamped `.bad.` key, and starts at zero. If a write fails, **Not saved** appears and changes remain available in the current page.
+Wins and draws use the browser’s `uno.v2` local storage. If only a valid `uno.v1` record exists, the app copies its wins to `uno.v2` and keeps the original. If a stored record is invalid, the app warns you, attempts to back up the raw record under a timestamped `.bad.` key, and starts at zero. Subsequent loads reuse a backup of the same raw value. If a write fails, **Not saved** appears and changes remain available in the current page.
 
 ## Local development
 

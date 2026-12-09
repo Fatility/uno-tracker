@@ -416,12 +416,17 @@
     }
 
     function undo() {
+      const hadStack = game.stack > 0;
       const last = game.events.at(-1);
+      const counts = applyGameAction({ cmd: "undo" });
+      if (hadStack) {
+        status.textContent = "Stack cleared";
+        return;
+      }
       if (!last) {
         feedback("No wins or draws to undo");
         return;
       }
-      const counts = applyGameAction({ cmd: "undo" });
       const { wins, drawn } = counts[last.player];
       if (last.type === "win") feedback(`Undid the last win. ${last.player}: ${winText(wins)}`);
       else feedback(`Undid the last draw. ${last.player} drew ${drawn}`);
@@ -439,8 +444,12 @@
         showStack(result);
       } else if (result?.cmd === "take") take(result.player);
       else if (result?.cmd === "clearstack") {
-        applyGameAction(result);
-        status.textContent = "Stack cleared";
+        if (game.stack) {
+          applyGameAction(result);
+          status.textContent = "Stack cleared";
+        } else {
+          status.textContent = "No stack to clear";
+        }
       } else if (result?.player) addWin(result.player);
       else if (result?.cmd === "undo") undo();
       else if (result?.cmd === "score") {

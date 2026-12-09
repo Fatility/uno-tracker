@@ -15,6 +15,7 @@ const unoGame = (() => {
     }
     if (action.cmd === "clearstack") return { stack: 0, events };
     if (action.cmd === "new") return { stack: 0, events: [] };
+    if (action.cmd === "undo" && stack > 0) return { stack: 0, events };
     if (action.cmd === "undo" && events.length) return { stack, events: events.slice(0, -1) };
     return { stack, events };
   }
@@ -55,12 +56,20 @@ const unoGame = (() => {
     const legacy = key === legacyKey;
     const events = decode(raw, legacy);
     if (events) return { events, migrated: legacy };
+    const invalid = { events: [], invalid: true };
     try {
-      storage.setItem(key + ".bad." + Date.now(), raw);
+      const prefix = key + ".bad.";
+      for (let i = 0; i < storage.length; i += 1) {
+        const backupKey = storage.key(i);
+        if (backupKey?.startsWith(prefix) && storage.getItem(backupKey) === raw) return invalid;
+      }
+      let timestamp = Date.now();
+      while (storage.getItem(prefix + timestamp) !== null) timestamp += 1;
+      storage.setItem(prefix + timestamp, raw);
     } catch {
       // Storage can be readable even when writes are blocked.
     }
-    return { events: [], invalid: true };
+    return invalid;
   }
 
   function save(storage, events) {

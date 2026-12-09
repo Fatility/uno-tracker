@@ -9,7 +9,7 @@ const aliases = new Map([
 
 function drawAmount(phrase) {
   if (/^(?:\+ ?2|plus (?:two|2)|draw two)$/.test(phrase)) return 2;
-  if (/^(?:\+ ?4|plus (?:four|4)|draw four)$/.test(phrase)) return 4;
+  if (/^(?:\+ ?4|plus (?:four|4)|draw four|wild draw four)$/.test(phrase)) return 4;
   return 0;
 }
 
@@ -23,7 +23,7 @@ function parse(text) {
   if (phrase === "new game") return { cmd: "new" };
   if (phrase === "stop" || phrase === "cancel") return { cmd: "clearstack" };
 
-  const fx = phrase === "wild draw four" ? 4 : drawAmount(phrase);
+  const fx = drawAmount(phrase);
   if (fx) return { fx };
 
   const name = phrase.match(/^([a-z]+)(?: (.+))?$/);

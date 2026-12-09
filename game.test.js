@@ -39,10 +39,22 @@ test("undo removes the latest event of either type", () => {
   assert.deepEqual(update(empty, { cmd: "undo" }, 4), empty);
 });
 
+test("undo clears a pending stack first and then removes the latest event", () => {
+  const won = update(empty, win, 1);
+  const stacked = update(won, { fx: 2 }, 2);
+  const cleared = update(stacked, { cmd: "undo" }, 3);
+  assert.equal(cleared.stack, 0);
+  assert.equal(cleared.events, won.events);
+  assert.deepEqual(update(cleared, { cmd: "undo" }, 4), empty);
+  assert.deepEqual(update({ stack: 2, events: [] }, { cmd: "undo" }, 5), empty);
+});
+
 function storageWith(key, raw) {
   const values = new Map([[key, raw]]);
   return {
     values,
+    get length() { return values.size; },
+    key: (index) => [...values.keys()][index] ?? null,
     getItem: (name) => values.get(name) ?? null,
     setItem: (name, value) => values.set(name, value),
   };
@@ -72,4 +84,23 @@ test("invalid v1 and v2 records are backed up under their own keys", () => {
     assert.match(backup, /\.bad\.\d+$/);
     assert.equal(storage.getItem(backup), raw);
   }
+});
+
+test("repeat loads reuse the backup for identical invalid data", (t) => {
+  const storage = storageWith("uno.v2", "{broken");
+  const clock = t.mock.method(Date, "now", () => 1000);
+  assert.deepEqual(load(storage), { events: [], invalid: true });
+  clock.mock.mockImplementation(() => 2000);
+  assert.deepEqual(load(storage), { events: [], invalid: true });
+  assert.deepEqual([...storage.values.keys()], ["uno.v2", "uno.v2.bad.1000"]);
+});
+
+test("a different invalid value gets its own backup even in the same millisecond", (t) => {
+  const storage = storageWith("uno.v2", "{first");
+  t.mock.method(Date, "now", () => 1000);
+  load(storage);
+  storage.setItem("uno.v2", "{second");
+  load(storage);
+  assert.equal(storage.getItem("uno.v2.bad.1000"), "{first");
+  assert.equal(storage.getItem("uno.v2.bad.1001"), "{second");
 });

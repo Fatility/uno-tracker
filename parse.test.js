@@ -40,14 +40,13 @@ test("also exposes the parser as a Node default import", async () => {
 test("recognizes complete named and unnamed stack contributions", () => {
   for (const [fx, phrases] of [
     [2, ["plus two", "+2", "+ 2", "plus 2", "draw two"]],
-    [4, ["plus four", "+4", "+ 4", "plus 4", "draw four"]],
+    [4, ["plus four", "+4", "+ 4", "plus 4", "draw four", "wild draw four"]],
   ]) {
     for (const phrase of phrases) {
       assert.deepEqual(parse(phrase), { fx });
       assert.deepEqual(parse(`  Ammad   ${phrase.toUpperCase()}! `), { fx, player: "Ammad" });
     }
   }
-  assert.deepEqual(parse("wild draw four"), { fx: 4 });
   assert.deepEqual(parse("taheer +2"), { fx: 2, player: "Tahir" });
 });
 
@@ -58,7 +57,7 @@ test("recognizes take and clear commands and rejects incomplete or combined comm
   for (const phrase of ["stop", "cancel"]) assert.deepEqual(parse(phrase), { cmd: "clearstack" });
   for (const phrase of [
     "plus five", "plus two Ammad one", "takes", "Ammad takes Tahir",
-    "Ammad wild draw four", "Tahir stop", "draw 2", "unknown plus two",
+    "Tahir stop", "draw 2", "unknown plus two",
   ]) {
     assert.equal(parse(phrase), null, phrase);
   }

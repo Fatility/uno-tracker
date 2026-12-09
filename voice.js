@@ -40,6 +40,7 @@ function createVoiceController({
     unschedule(current.timer);
     session = undefined;
     if (failed) recordFailure();
+    else if (!current.stopping) failures = 0;
     reconcile();
   }
 
@@ -145,9 +146,7 @@ function createVoiceController({
       current.startedAt = now();
       recognizer.start();
     } catch {
-      if (session !== current) return;
-      recordFailure();
-      end(current);
+      end(current, true);
     }
   }
 

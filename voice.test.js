@@ -180,6 +180,23 @@ test("three consecutive errors turn the mic off after retries with backoff", () 
   assert.equal(fake.sessions.length, 3);
 });
 
+test("normal ends without results break the consecutive failure streak", () => {
+  const fake = setup();
+  fake.controller.setEnabled(true);
+  for (let i = 0; i < 2; i += 1) {
+    fake.sessions.at(-1).onerror({ error: "network" });
+    fake.advance(400);
+    fake.advance(1000);
+    fake.sessions.at(-1).onend();
+    fake.advance();
+  }
+  fake.sessions.at(-1).onerror({ error: "network" });
+  fake.advance(400);
+  assert.equal(fake.isEnabled(), true);
+  assert.equal(fake.sessions.length, 6);
+  assert.deepEqual(fake.messages, []);
+});
+
 test("a successful result resets the failure counter and normal no-speech or aborted can re-arm", () => {
   const fake = setup();
   fake.controller.setEnabled(true);

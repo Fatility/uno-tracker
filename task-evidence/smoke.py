@@ -7,7 +7,8 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parent
-SCREENS = ROOT / "screens/round2"
+SCREENS = Path(os.environ.get("UNO_ROUND2_SCREENS", ROOT / "screens/round2"))
+ROUND3_SCREENS = ROOT / "screens/round3"
 URL = os.environ.get("UNO_TEST_URL", "http://localhost:8002/")
 FAKES = """
     window.testSpeech = { active: null, spoken: [] };
@@ -251,6 +252,62 @@ def stacking(browser, errors):
     page.close()
 
 
+def review_fixes(browser, errors):
+    page = browser.new_page(
+        viewport={"width": 360, "height": 780}, color_scheme="light",
+        is_mobile=True, has_touch=True, device_scale_factor=1,
+    )
+    page.add_init_script(FAKES)
+    attach_errors(page, errors)
+    load(page)
+    page.get_by_role("button", name="Mic", exact=True).tap()
+    badge = page.locator("#stack-badge")
+    status = page.locator("#status")
+    expect(page.locator(".status")).to_have_attribute("aria-live", "polite")
+    say(page, "Ammad one")
+    say(page, "Ammad wild draw four")
+    expect(badge).to_be_visible()
+    expect(badge).to_have_text("Stack +4")
+    expect(page.locator(".stack-card.wild")).to_have_text("+4")
+    expect(page.locator('[data-player="Ammad"]')).to_have_class("card is-shaking")
+    page.wait_for_function('getComputedStyle(document.querySelector(".stack-overlay")).opacity === "1"')
+    page.screenshot(path=ROUND3_SCREENS / "01-named-wild-four.png")
+    say(page, "cancel")
+    expect(status).to_have_text("Stack cleared")
+    print("PASS named wild draw four shows the +4 wild overlay and Stack +4 badge")
+
+    saved_score = page.evaluate('localStorage.getItem("uno.v2")')
+    say(page, "plus two")
+    expect(badge).to_have_text("Stack +2")
+    say(page, "undo")
+    expect(status).to_have_text("Stack cleared")
+    expect(badge).to_be_hidden()
+    expect(page.locator(".stack-overlay")).to_have_count(0)
+    expect(page.locator("#recent li")).to_have_text(["Ammad won"])
+    assert page.evaluate('localStorage.getItem("uno.v2")') == saved_score
+    page.screenshot(path=ROUND3_SCREENS / "02-undo-cleared-stack.png")
+    say(page, "undo")
+    expect(status).to_have_text("Undid the last win. Ammad: 0 wins")
+    scores(page, (0, 0, 0))
+    assert page.evaluate('JSON.parse(localStorage.getItem("uno.v2")).events') == []
+    print("PASS first voice undo clears the stack and preserves saved events, second undo removes the event")
+
+    say(page, "plus two")
+    undo = page.get_by_role("button", name="Undo")
+    undo.focus()
+    page.keyboard.press("Space")
+    expect(status).to_have_text("Stack cleared")
+    expect(badge).to_be_hidden()
+    expect(undo).to_be_focused()
+    print("PASS keyboard activation of Undo clears a stack with no events and retains focus")
+
+    for phrase in ("stop", "cancel"):
+        say(page, phrase)
+        expect(status).to_have_text("No stack to clear")
+    print("PASS stop and cancel report No stack to clear on an empty stack")
+    page.close()
+
+
 def expiry(browser, errors):
     page = browser.new_page()
     page.clock.install()
@@ -282,6 +339,8 @@ def fallbacks(browser, errors):
     scores(page, (0, 0, 0))
     expect(page.locator("#storage-note")).to_contain_text("Saved scores are invalid")
     assert page.evaluate('localStorage.getItem("uno.v2")') == "{broken"
+    page.reload(wait_until="networkidle")
+    assert page.evaluate('localStorage.getItem("uno.v2")') == "{broken"
     assert page.evaluate('Object.keys(localStorage).filter(key => key.startsWith("uno.v2.bad.")).map(key => localStorage.getItem(key))') == ["{broken"]
     page.locator('[data-player="Tahir"]').click()
     scores(page, (0, 0, 1))
@@ -290,7 +349,7 @@ def fallbacks(browser, errors):
     page.locator('[data-player="Ammad"]').click()
     scores(page, (0, 1, 1))
     expect(page.locator("#storage-note")).to_have_text("Not saved")
-    print("PASS malformed v2 storage backed up before overwrite, and failed save retains in-memory wins")
+    print("PASS malformed v2 storage backed up once across reload, and failed save retains in-memory wins")
     page.close()
 
     page = browser.new_page()
@@ -369,6 +428,7 @@ with sync_playwright() as p:
     desktop(browser, errors)
     mobile(browser, errors)
     stacking(browser, errors)
+    review_fixes(browser, errors)
     expiry(browser, errors)
     fallbacks(browser, errors)
     migration(browser, errors)
