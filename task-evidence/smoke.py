@@ -171,6 +171,8 @@ FIXTURE = """
     }));
 """
 
+FX_TEST_MODE = "window.__unoFxTest = true"
+
 FX_TRACKER = """
     window.fxPending = { timers: new Set(), frames: new Set() };
     for (const [schedule, cancel, set] of [
@@ -337,6 +339,71 @@ def stacking(browser, errors):
     scores(page, (0, 0, 0))
     expect(page.locator(".draw-count")).to_have_text(["drew 0", "drew 0", "drew 0"])
     print("PASS win, reload, and reset opening clear effect resources and reset confirms scores")
+    page.close()
+
+
+def take_timeline(browser, errors):
+    page = browser.new_page(reduced_motion="no-preference")
+    for script in (FAKES, FIXTURE, FX_TEST_MODE):
+        page.add_init_script(script)
+    attach_errors(page, errors)
+    load(page)
+    page.locator("#mic").click()
+    for phrase in ("+2", "+2", "Tahir +4", "Aqib takes"):
+        say(page, phrase)
+
+    aqib = page.locator('[data-player="Aqib"]')
+    impact = aqib.locator(".fx-draw-number .fx-roll-strip").evaluate(
+        "strip => strip.getAnimations()[0].effect.getTiming().delay"
+    )
+    visible_counts = []
+    for ms in (0, 300, impact - 1, impact + 1, impact + 170, impact + 340, impact + 390, 2000):
+        page.evaluate("ms => unoFxTest.seek(ms)", ms)
+        text = aqib.evaluate("""card => {
+            const overlay = card.querySelector(".fx-draw-number");
+            if (!overlay || Number(getComputedStyle(overlay).opacity) <= 0.5) {
+                const real = card.querySelector(".draw-count");
+                return Number(getComputedStyle(real).opacity) > 0.5 ? real.textContent : null;
+            }
+            const bounds = overlay.getBoundingClientRect();
+            const center = (bounds.top + bounds.bottom) / 2;
+            return Array.from(overlay.querySelectorAll(".fx-roll-strip > span")).find(row => {
+                const {top, bottom} = row.getBoundingClientRect();
+                return top <= center && center < bottom;
+            })?.textContent;
+        }""")
+        assert text and text.startswith("drew "), (ms, text)
+        visible_counts.append(int(text.removeprefix("drew ")))
+        expect(aqib).to_have_accessible_name("Aqib: 0 wins, drew 14. Add a win.")
+        if ms == 300:
+            expect(page.locator("#stack-badge")).to_be_hidden()
+            resources = page.evaluate("unoFxTest.resources()")
+            assert resources and page.locator(".fx-flyer").count() == 8
+            say(page, "cancel")
+            expect(page.locator("#status")).to_have_text("No stack to clear")
+            assert page.evaluate("unoFxTest.resources()") == resources
+            print("PASS empty-stack cancel preserves the in-flight take and reports No stack to clear")
+
+    assert visible_counts[:3] == [6, 6, 6], visible_counts
+    assert visible_counts == sorted(visible_counts) and visible_counts[-1] == 14, visible_counts
+    assert page.evaluate("unoFxTest.resources() === undefined")
+    print(f"PASS visible take count never decreases {visible_counts}; accessible draw total stays at 14")
+    page.close()
+
+
+def query_does_not_freeze_effects(browser, errors):
+    page = browser.new_page(reduced_motion="no-preference")
+    page.add_init_script(FAKES)
+    attach_errors(page, errors)
+    assert page.goto(URL + "?fxtest=1", wait_until="networkidle").ok
+    page.locator("#mic").click()
+    say(page, "+2")
+    card = page.locator(".fx-stack-card")
+    expect(card).to_have_count(1)
+    page.wait_for_timeout(2000)
+    expect(card).to_be_hidden(timeout=100)
+    assert page.evaluate("window.unoFxTest === undefined")
+    print("PASS ?fxtest=1 alone leaves normal stack animation and cleanup running")
     page.close()
 
 
@@ -587,6 +654,8 @@ if __name__ == "__main__":
         desktop(browser, errors)
         mobile(browser, errors)
         stacking(browser, errors)
+        take_timeline(browser, errors)
+        query_does_not_freeze_effects(browser, errors)
         geometry_and_fallbacks(browser, errors)
         review_fixes(browser, errors)
         expiry(browser, errors)

@@ -16,7 +16,7 @@ const unoFx = (() => {
 
   function create(effects, playerCard) {
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const testing = new URLSearchParams(location.search).get("fxtest") === "1";
+    const testing = window.__unoFxTest === true;
     let seed = 0;
     let nextId = 0;
     let active;
@@ -295,7 +295,7 @@ const unoFx = (() => {
       const real = target.querySelector(".draw-count");
       const overlay = node(run, real.parentElement, "fx-draw-number");
       roll(run, overlay, prevDrew, newDrew, (value) => `drew ${value}`, impact, 340);
-      const countTiming = { delay: impact, duration: 390, fill: "none" };
+      const countTiming = { delay: 0, duration: impact + 390, fill: "none" };
       animate(run, real, [{ opacity: 0 }, { opacity: 0 }], countTiming);
       animate(run, overlay, [{ opacity: 1 }, { opacity: 1 }], countTiming);
       end(run, rim);

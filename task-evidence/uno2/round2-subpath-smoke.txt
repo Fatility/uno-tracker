@@ -1,0 +1,1 @@
+PASS relative ./fx.js loads and animates under /uno-tracker/

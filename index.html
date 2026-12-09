@@ -423,9 +423,10 @@
         fx.stack({ total: game.stack, prevTotal, amount: result.fx, kind: result.fx, player: result.player });
       } else if (result?.cmd === "take") take(result.player);
       else if (result?.cmd === "clearstack") {
-        const hadStack = game.stack > 0;
-        applyGameAction(result);
-        status.textContent = hadStack ? "Stack cleared" : "No stack to clear";
+        if (game.stack) {
+          applyGameAction(result);
+          status.textContent = "Stack cleared";
+        } else status.textContent = "No stack to clear";
       } else if (result?.player) addWin(result.player);
       else if (result?.cmd === "undo") undo();
       else if (result?.cmd === "score") {

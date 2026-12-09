@@ -1,0 +1,44 @@
+✔ stack scale grows from the committed total and caps at 1.6 (0.9958ms)
+✔ stack shake grows and caps at 10 pixels (0.1943ms)
+✔ particle burst is capped at 60 (0.1063ms)
+✔ flyer count follows the stack up to twelve (0.1187ms)
+✔ odometer includes the previous and committed totals in at most twelve steps (0.8966ms)
+✔ stack contributions add and take moves the total to a draw event (1.6606ms)
+✔ a win, clear or new game resets the stack with the expected events (0.1585ms)
+✔ undo removes the latest event of either type (0.1302ms)
+✔ undo clears a pending stack first and then removes the latest event (0.1524ms)
+✔ v1 migration preserves every win and the original v1 record (1.3694ms)
+✔ invalid v1 and v2 records are backed up under their own keys (0.7911ms)
+✔ repeat loads reuse the backup for identical invalid data (1.0488ms)
+✔ a different invalid value gets its own backup even in the same millisecond (0.5758ms)
+✔ recognizes only complete player phrases and normalizes case, spacing and punctuation (2.0317ms)
+✔ recognizes the four command phrases (0.1644ms)
+✔ rejects other text, combined phrases and empty input (0.228ms)
+✔ also exposes the parser as a Node default import (6.312ms)
+✔ recognizes complete named and unnamed stack contributions (0.3665ms)
+✔ recognizes take and clear commands and rejects incomplete or combined commands (0.2185ms)
+✔ a one-result session consumes one final result and ignores interim and repeated results (2.6284ms)
+✔ turning the toggle off discards late events and cancels pending restart (0.2724ms)
+✔ two sessions can count the same phrase and a retired session cannot count (0.189ms)
+✔ speech stops recognition and restart waits for speech, dialog and recognition end (0.3337ms)
+✔ permission errors turn the mic off and explain how to allow access (0.4175ms)
+✔ three consecutive errors turn the mic off after retries with backoff (0.1985ms)
+✔ normal ends without results break the consecutive failure streak (0.1668ms)
+✔ normal-length no-speech breaks the consecutive failure streak (0.1723ms)
+✔ normal-length aborted breaks the consecutive failure streak (0.1408ms)
+✔ a full listening window breaks the consecutive failure streak (0.2502ms)
+✔ a successful result resets the failure counter and normal no-speech or aborted can re-arm (0.1818ms)
+✔ three instant ends back off then turn the mic off (0.1284ms)
+✔ an immediate aborted error counts once and backs off before retrying (0.1268ms)
+✔ the listening watchdog aborts a hung session and releases it if end is missing (0.137ms)
+✔ speech keeps only the newest message queued behind the current utterance (0.9049ms)
+✔ stalled starts expire and stop the mic after three failed attempts (0.3557ms)
+✔ speech watchdog unblocks recognition, and hiding the page cancels pending work (0.1643ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 232.7277

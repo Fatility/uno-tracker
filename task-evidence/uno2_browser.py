@@ -10,7 +10,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-from smoke import FAKES, FIXTURE, say
+from smoke import FAKES, FIXTURE, FX_TEST_MODE, say
 
 
 EVIDENCE = Path(__file__).resolve().parent / "uno2"
@@ -18,31 +18,34 @@ BASE = "http://localhost:8001/"
 HEAD = "http://localhost:8002/"
 
 
-def fixture(browser, url, theme="light", reduced="no-preference"):
+def fixture(browser, url, theme="light", reduced="no-preference", *, test_fx=False):
     page = browser.new_page(
         viewport={"width": 360, "height": 780}, device_scale_factor=1,
         is_mobile=True, has_touch=True, color_scheme=theme, reduced_motion=reduced,
     )
     page.add_init_script(FAKES)
     page.add_init_script(FIXTURE)
+    if test_fx:
+        page.add_init_script(FX_TEST_MODE)
     assert page.goto(url).ok
     page.locator("#mic").click()
     return page
 
 
-def capture(browser):
+def capture(browser, *, take_only=False):
     screens = EVIDENCE / "screens"
     screens.mkdir(parents=True, exist_ok=True)
-    for variant, (theme, reduced) in enumerate([
+    variants = [
         ("light", "no-preference"), ("dark", "no-preference"), ("light", "reduce"),
-    ]):
+    ]
+    for variant, (theme, reduced) in enumerate(variants[:2] if take_only else variants):
         label = "reduced" if reduced == "reduce" else theme
         for side, url in [("before", BASE), ("after", HEAD)]:
-            page = fixture(browser, url + ("?fxtest=1" if side == "after" else ""), theme, reduced)
             head = side == "after"
+            page = fixture(browser, url, theme, reduced, test_fx=head)
 
-            def save(stage, name):
-                path = screens / f"{variant * 4 + stage:02d}-{label}-{name}-{side}.png"
+            def save(number, name):
+                path = screens / f"{number:02d}-{label}-{name}-{side}.png"
                 page.evaluate("""async () => {
                     await document.fonts.ready;
                     await Promise.all(document.getAnimations().map(animation => animation.ready));
@@ -54,11 +57,11 @@ def capture(browser):
                 if head:
                     page.evaluate("ms => unoFxTest.seek(ms)", ms)
                 else:
-                    page.evaluate("""ms => {
-                        for (const animation of document.getAnimations()) {
-                            animation.pause();
-                            animation.currentTime = ms;
-                        }
+                    page.evaluate("""async ms => {
+                        const animations = document.getAnimations();
+                        for (const animation of animations) animation.pause();
+                        await Promise.all(animations.map(animation => animation.ready));
+                        for (const animation of animations) animation.currentTime = ms;
                     }""", ms)
 
             def settle():
@@ -70,24 +73,32 @@ def capture(browser):
 
             for phrase in ("+2", "+2", "Tahir +4"):
                 say(page, phrase)
-            seek(120 if reduced == "reduce" else (130 if head else 220))
-            save(1, "stack-mid-flip")
+            if not take_only:
+                seek(120 if reduced == "reduce" else (130 if head else 220))
+                save(variant * 4 + 1, "stack-mid-flip")
             settle()
             expect(page.locator("#effects > *")).to_have_count(0)
-            save(2, "settled-badge")
+            if not take_only:
+                save(variant * 4 + 2, "settled-badge")
             page.keyboard.press("Tab")
             page.locator('[data-player="Aqib"]').focus()
             say(page, "Aqib takes")
-            seek(120 if reduced == "reduce" else (740 if head else 240))
             expect(page.locator('[data-player="Aqib"]')).to_have_accessible_name(
                 "Aqib: 0 wins, drew 14. Add a win."
             )
-            save(3, "take-impact")
-            settle()
-            expect(page.locator(".draw-hit, .fx-rim, .fx-draw-number")).to_have_count(0)
-            save(4, "settled-count")
+            if reduced != "reduce":
+                # The base takes immediately, so use its first frame as the comparison.
+                seek(300 if head else 0)
+                save(13 + variant, "take-pre-impact")
+            seek(120 if reduced == "reduce" else (740 if head else 240))
+            save(variant * 4 + 3, "take-impact")
+            if not take_only:
+                settle()
+                expect(page.locator(".draw-hit, .fx-rim, .fx-draw-number")).to_have_count(0)
+                save(variant * 4 + 4, "settled-count")
             page.close()
-    print("PASS 12 deterministic 360x780 pairs across light, dark and reduced motion")
+    print("PASS four 360x780 take pairs in light and dark" if take_only else
+          "PASS 14 deterministic 360x780 pairs across light, dark and reduced motion")
 
 
 def subpath(browser):
@@ -241,11 +252,14 @@ def perf(browser):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["capture", "subpath", "perf"])
+    parser.add_argument("mode", choices=["capture", "capture-take", "subpath", "perf"])
     options = parser.parse_args()
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge")
-        result = {"capture": capture, "subpath": subpath, "perf": perf}[options.mode](browser)
+        if options.mode == "capture-take":
+            result = capture(browser, take_only=True)
+        else:
+            result = {"capture": capture, "subpath": subpath, "perf": perf}[options.mode](browser)
         browser.close()
     if result is False:
         raise SystemExit(1)
