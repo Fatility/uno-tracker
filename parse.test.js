@@ -3,6 +3,47 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const parse = require("./parse.js");
+const { resolve } = parse;
+
+test("recognizes the approved variants and limits amid to explicit wins", () => {
+  for (const phrase of ["Ahmed", "Emad", "amid one", "amid 1", "amid wins", "amid won"]) {
+    assert.deepEqual(parse(phrase), { player: "Ammad" }, phrase);
+  }
+  assert.deepEqual(parse("Akip"), { player: "Aqib" });
+  for (const phrase of [
+    "amid", "amid amid", "Ammad amid", "amid plus two", "amid takes",
+    "ahmet", "amed", "ammed", "imad", "hammad", "aqeb", "akeep", "aquib", "taher", "tahire",
+  ]) {
+    assert.equal(parse(phrase), null, phrase);
+  }
+});
+
+test("counts a name repeated two or three times as a single win", () => {
+  for (const phrase of ["Ammad Ammad", "Ammad Ammad Ammad", "Ahmed Ammad"]) {
+    assert.deepEqual(parse(phrase), { player: "Ammad" }, phrase);
+  }
+  for (const phrase of ["Ammad Ammad Ammad Ammad", "Ammad Tahir", "Ammad one Ammad one"]) {
+    assert.equal(parse(phrase), null, phrase);
+  }
+});
+
+test("resolves alternatives when the recognized actions agree", () => {
+  assert.deepEqual(resolve(["Bilal", "Ahmed"]), { player: "Ammad" });
+  assert.deepEqual(resolve(["score", "total"]), { cmd: "score" });
+  assert.deepEqual(resolve(["Ahmed", "Ammad won"]), { player: "Ammad" });
+  assert.equal(resolve([]), null);
+  assert.equal(resolve(["Bilal"]), null);
+});
+
+test("rejects conflicting alternatives in either order", () => {
+  for (const [first, second] of [
+    ["undo", "Ahmed"], ["plus two", "Ahmed plus two"],
+    ["Ahmed", "Ahmed takes"], ["Ahmed", "Akip"],
+  ]) {
+    assert.equal(resolve([first, second]), null);
+    assert.equal(resolve([second, first]), null);
+  }
+});
 
 test("recognizes only complete player phrases and normalizes case, spacing and punctuation", () => {
   const phrases = [

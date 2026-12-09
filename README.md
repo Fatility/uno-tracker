@@ -8,6 +8,8 @@ Tap Aqib, Ammad, or Tahir to record the winner of a round. The scoreboard shows 
 
 Tap **Mic** and allow microphone access when prompted.
 
+A name repeated within one phrase counts once.
+
 | Say | Action |
 | --- | --- |
 | “Ammad one,” “Tahir wins,” or a player’s name | Record a win. **1** and **won** also work after a name. |

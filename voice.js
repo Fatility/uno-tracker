@@ -100,7 +100,7 @@ function createVoiceController({
     recognizer.continuous = false;
     recognizer.interimResults = false;
     recognizer.lang = "en-US";
-    recognizer.maxAlternatives = 1;
+    recognizer.maxAlternatives = 5;
     function failedQuickly() {
       return !current.consumed && now() - current.startedAt < rapidEnd;
     }
@@ -117,10 +117,15 @@ function createVoiceController({
     recognizer.onresult = (event) => {
       if (!active() || current.consumed) return;
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        if (!event.results[i].isFinal) continue;
+        const result = event.results[i];
+        if (!result.isFinal) continue;
         current.consumed = true;
         failures = 0;
-        applyTranscript(event.results[i][0].transcript);
+        const transcripts = [];
+        for (let j = 0; j < result.length; j += 1) {
+          transcripts.push(result[j].transcript);
+        }
+        applyTranscript(transcripts);
         return;
       }
     };

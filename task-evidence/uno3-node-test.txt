@@ -1,0 +1,48 @@
+✔ stack scale grows from the committed total and caps at 1.6 (0.9837ms)
+✔ stack shake grows and caps at 10 pixels (0.2021ms)
+✔ particle burst is capped at 60 (0.1111ms)
+✔ flyer count follows the stack up to twelve (0.1008ms)
+✔ odometer includes the previous and committed totals in at most twelve steps (1.176ms)
+✔ stack contributions add and take moves the total to a draw event (2.1006ms)
+✔ a win, clear or new game resets the stack with the expected events (0.2766ms)
+✔ undo removes the latest event of either type (0.2088ms)
+✔ undo clears a pending stack first and then removes the latest event (0.2918ms)
+✔ v1 migration preserves every win and the original v1 record (1.7784ms)
+✔ invalid v1 and v2 records are backed up under their own keys (0.9328ms)
+✔ repeat loads reuse the backup for identical invalid data (1.1344ms)
+✔ a different invalid value gets its own backup even in the same millisecond (0.4162ms)
+✔ recognizes the approved variants and limits amid to explicit wins (3.0449ms)
+✔ counts a name repeated two or three times as a single win (0.4954ms)
+✔ resolves alternatives when the recognized actions agree (0.252ms)
+✔ rejects conflicting alternatives in either order (0.9196ms)
+✔ recognizes only complete player phrases and normalizes case, spacing and punctuation (0.236ms)
+✔ recognizes the four command phrases (0.1647ms)
+✔ rejects other text, combined phrases and empty input (0.1535ms)
+✔ also exposes the parser as a Node default import (5.4859ms)
+✔ recognizes complete named and unnamed stack contributions (0.4234ms)
+✔ recognizes take and clear commands and rejects incomplete or combined commands (0.2641ms)
+✔ a one-result session consumes one final result and ignores interim and repeated results (3.2068ms)
+✔ turning the toggle off discards late events and cancels pending restart (0.3832ms)
+✔ two sessions can count the same phrase and a retired session cannot count (0.249ms)
+✔ speech stops recognition and restart waits for speech, dialog and recognition end (0.4059ms)
+✔ permission errors turn the mic off and explain how to allow access (0.4332ms)
+✔ three consecutive errors turn the mic off after retries with backoff (0.2126ms)
+✔ normal ends without results break the consecutive failure streak (0.178ms)
+✔ normal-length no-speech breaks the consecutive failure streak (0.1639ms)
+✔ normal-length aborted breaks the consecutive failure streak (0.1459ms)
+✔ a full listening window breaks the consecutive failure streak (0.2489ms)
+✔ a successful result resets the failure counter and normal no-speech or aborted can re-arm (0.1726ms)
+✔ three instant ends back off then turn the mic off (0.1267ms)
+✔ an immediate aborted error counts once and backs off before retrying (0.1496ms)
+✔ the listening watchdog aborts a hung session and releases it if end is missing (0.1411ms)
+✔ speech keeps only the newest message queued behind the current utterance (0.9413ms)
+✔ stalled starts expire and stop the mic after three failed attempts (0.3498ms)
+✔ speech watchdog unblocks recognition, and hiding the page cancels pending work (0.1791ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 203.2699

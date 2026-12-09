@@ -89,3 +89,25 @@ Run `python -B task-evidence/uno2_browser.py perf` for the unpaused comparison.
 - `python -B task-evidence/uno2_browser.py capture-take` recaptured the light and dark impact pairs at their original capture points. All four impact files matched the prior captures byte for byte. It also captured pre-impact frames in both themes at 300 ms on head and at the first take frame on base, which has no card flight. [Light pre-impact head](uno2/screens/13-light-take-pre-impact-after.png), [dark pre-impact head](uno2/screens/14-dark-take-pre-impact-after.png)
 - The performance benchmark was skipped. The change starts two existing constant-opacity holds earlier. Their end time, the card flight, the count roll, and take cleanup reach the same points on the timeline. The existing reduced-motion and static fallbacks passed in Edge. [Modern Web Guidance motion](https://raw.githubusercontent.com/GoogleChrome/modern-web-guidance/main/skills/modern-web-guidance/guides/ui-behaviors/motion.md), [Web Animations browser support](https://web-platform-dx.github.io/web-features-explorer/features/web-animations/)
 - T3 thread details report Codex `gpt-6.2-sol` and a `full-access` runtime. The executed-model field is empty.
+
+## UNO-3 builder evidence
+
+- `node --test` on Node 24.4.1 passed 40 tests with zero failures or skips. [Node test output](uno3-node-test.txt)
+- `python -B task-evidence/smoke.py` on headless Edge 158.0.4370.61 passed 30 checks with zero failures or skips. “Bilal” followed by the alternative “Ahmed” recorded exactly one Ammad win with visible and spoken feedback. Conflicting “undo” and “Ahmed” alternatives preserved the scoreboard, recent wins, and saved history and produced the exact visible and spoken feedback “Didn’t catch that”. [Edge smoke output](uno3-browser-smoke.txt)
+- The rejection message uses the existing polite live region. Edge smoke checked its attribute, keyboard use, and the score-button fallback when recognition is unavailable. The result read uses the Web Speech API's indexed alternatives and length. Physical microphone input, actual speech playback, screen-reader announcements, installation, and other browser engines were outside the local smoke run. [Modern Web Guidance on accessible announcements](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/accessibility/accessible-error-announcement.md), [MDN on SpeechRecognitionResult and browser support](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognitionResult)
+
+### UNO-3 review servers
+
+[Base on port 8003](http://localhost:8003/) serves detached commit `196a90727663541a184a720e52bb03fe9d755d90`. [Head on port 8002](http://localhost:8002/) serves `feat/uno-voice-names`. Both bind to loopback and require no login. Open both in fresh browser contexts for the same empty scoreboard. The base uses port 8003 because the prior base still occupies port 8001. The change affects voice interpretation and has no visible layout change.
+
+From the repository root, restart each server in a separate PowerShell window if needed. Create the detached worktree only once.
+
+```powershell
+$unoBase = Join-Path $env:TEMP 'uno-tracker-UNO-3-base'
+if (-not (Test-Path -LiteralPath $unoBase)) { git worktree add --detach "$unoBase" 196a907 }
+python -m http.server 8003 --bind 127.0.0.1 --directory "$unoBase"
+```
+
+```powershell
+python -m http.server 8002 --bind 127.0.0.1
+```

@@ -40,14 +40,16 @@ FAKES = """
 
 def say(page, phrase):
     page.wait_for_function("Boolean(testSpeech.active)")
-    page.evaluate("""phrase => {
+    transcripts = [phrase] if isinstance(phrase, str) else phrase
+    page.evaluate("""transcripts => {
         const session = testSpeech.active;
+        const alternatives = transcripts.map(transcript => ({transcript}));
         session.onresult({
             resultIndex: 0,
-            results: [{0: {transcript: phrase}, isFinal: true}],
+            results: [{...alternatives, length: alternatives.length, isFinal: true}],
         });
         session.abort();
-    }""", phrase)
+    }""", transcripts)
 
 
 def scores(page, expected):
@@ -63,6 +65,38 @@ def attach_errors(page, errors):
 def load(page):
     assert page.goto(URL, wait_until="networkidle").ok
     expect(page.get_by_role("heading", name="UNO Tracker")).to_be_visible()
+
+
+def voice_alternatives(browser, errors):
+    page = browser.new_page()
+    page.add_init_script(FAKES)
+    attach_errors(page, errors)
+    load(page)
+    scores(page, (0, 0, 0))
+    page.get_by_role("button", name="Mic", exact=True).click()
+    status = page.locator("#status")
+    recent = page.locator("#recent li")
+    expect(page.locator(".status")).to_have_attribute("aria-live", "polite")
+
+    say(page, ["Bilal", "Ahmed"])
+    scores(page, (0, 1, 0))
+    expect(recent).to_have_text(["Ammad won"])
+    expect(status).to_be_visible()
+    expect(status).to_have_text("Ammad: 1 win")
+    assert page.evaluate("testSpeech.spoken") == ["Ammad: 1 win"]
+    print("PASS voice fallback records one Ammad win with visible and spoken feedback")
+
+    history = page.evaluate("localStorage.getItem('uno.v2')")
+    assert history is not None
+    say(page, ["undo", "Ahmed"])
+    scores(page, (0, 1, 0))
+    expect(recent).to_have_text(["Ammad won"])
+    assert page.evaluate("localStorage.getItem('uno.v2')") == history
+    expect(status).to_be_visible()
+    expect(status).to_have_text("Didn’t catch that")
+    assert page.evaluate("testSpeech.spoken") == ["Ammad: 1 win", "Didn’t catch that"]
+    print("PASS conflicting voice alternatives preserve score and history with visible and spoken feedback")
+    page.close()
 
 
 def desktop(browser, errors):
@@ -651,6 +685,7 @@ if __name__ == "__main__":
         browser = p.chromium.launch(channel="msedge")
         print(f"Edge {browser.version}, {URL}")
         errors = []
+        voice_alternatives(browser, errors)
         desktop(browser, errors)
         mobile(browser, errors)
         stacking(browser, errors)

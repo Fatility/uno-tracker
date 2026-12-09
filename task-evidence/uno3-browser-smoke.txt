@@ -1,0 +1,31 @@
+Edge 158.0.4370.61, http://localhost:8002/
+PASS voice fallback records one Ammad win with visible and spoken feedback
+PASS conflicting voice alternatives preserve score and history with visible and spoken feedback
+PASS desktop voice scoring, leader, recent wins, and spoken feedback
+PASS score command and unrecognized phrase feedback
+PASS voice undo and reload persistence
+PASS card tap and spoken tally
+PASS voice and button reset, Cancel-first focus, Cancel, Escape, Confirm, and reset persistence
+PASS 360px light/dark layout, 320px reflow, and 44px touch targets
+PASS +2, named +2, +4, take commits one draw of eight, gives drew 14, retains focus and uses no speech
+PASS draw persistence, spoken score with draws, draw undo, and reload after undo
+PASS empty take leaves the saved count and effect resources unchanged
+PASS take interrupted by replacement and undo cleans up while preserving committed counts
+PASS five rapid replacements and clear release all temporary resources
+PASS preference change cancels motion and reduced-motion +4 and take use only 250 ms opacity
+PASS win, reload, and reset opening clear effect resources and reset confirms scores
+PASS empty-stack cancel preserves the in-flight take and reports No stack to clear
+PASS visible take count never decreases [6, 6, 6, 6, 10, 14, 14, 14]; accessible draw total stays at 14
+PASS ?fxtest=1 alone leaves normal stack animation and cleanup running
+PASS 320px scrolled geometry, DPR cap and transform reset, offscreen cue, scroll, resize and hidden cleanup
+PASS unavailable WAAPI or canvas preserves saved scores, static values and live status
+PASS named wild draw four shows the +4 wild overlay and Stack +4 badge
+PASS first voice undo clears the stack and preserves saved events, second undo removes the event
+PASS keyboard activation of Undo clears a stack with no events and retains focus
+PASS stop and cancel report No stack to clear on an empty stack
+PASS stack expiry uses two minutes from the latest contribution and releases effect resources
+PASS malformed v2 storage backed up once across reload, and failed save retains in-memory wins
+PASS unavailable microphone, visible keyboard focus, and keyboard scoring
+PASS v1 wins migrate to v2, and undo does not restore the legacy win on reload
+PASS manifest start and scope resolution, PNG sizes, and Apple touch icon
+PASS no browser console errors

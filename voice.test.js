@@ -28,14 +28,17 @@ function setup({ autoStart = true, autoEnd = true, instantEnd = false } = {}) {
           this.aborted = true;
           if (autoEnd) this.onend();
         },
-        result(text, isFinal = true) {
-          this.onresult({ resultIndex: 0, results: [{ 0: { transcript: text }, isFinal }] });
+        result(phrases, isFinal = true) {
+          const transcripts = Array.isArray(phrases) ? phrases : [phrases];
+          const alternatives = transcripts.map((transcript) => ({ transcript }));
+          const result = { ...alternatives, length: alternatives.length, isFinal };
+          this.onresult({ resultIndex: 0, results: [result] });
         },
       };
       sessions.push(recognizer);
       return recognizer;
     },
-    applyTranscript: (text) => applied.push(text),
+    applyTranscript: (transcripts) => applied.push(transcripts),
     speakText: (text, end, error) => spoken.push({ text, end, error }),
     cancelSpeech: () => spoken.push("cancel"),
     onMicChange: (value) => { enabled = value; },
@@ -85,11 +88,11 @@ test("a one-result session consumes one final result and ignores interim and rep
   assert.equal(session.continuous, false);
   assert.equal(session.interimResults, false);
   assert.equal(session.lang, "en-US");
-  assert.equal(session.maxAlternatives, 1);
+  assert.equal(session.maxAlternatives, 5);
   session.result("Ammad", false);
+  session.result(["Bilal", "Ammad one", "Ahmed"]);
   session.result("Ammad one");
-  session.result("Ammad one");
-  assert.deepEqual(fake.applied, ["Ammad one"]);
+  assert.deepEqual(fake.applied, [["Bilal", "Ammad one", "Ahmed"]]);
 });
 
 test("turning the toggle off discards late events and cancels pending restart", () => {
@@ -119,7 +122,7 @@ test("two sessions can count the same phrase and a retired session cannot count"
   second.result("Ammad one");
   second.onend();
   first.result("Tahir wins");
-  assert.deepEqual(fake.applied, ["Ammad one", "Ammad one"]);
+  assert.deepEqual(fake.applied, [["Ammad one"], ["Ammad one"]]);
 });
 
 test("speech stops recognition and restart waits for speech, dialog and recognition end", () => {

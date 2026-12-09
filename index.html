@@ -414,8 +414,8 @@
       voice.dialogChanged();
     }
 
-    function applyTranscript(text) {
-      const result = window.parse(text);
+    function applyTranscript(transcripts) {
+      const result = window.resolve(transcripts);
       if (result?.fx) {
         const prevTotal = game.stack;
         applyGameAction(result);
