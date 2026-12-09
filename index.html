@@ -83,6 +83,7 @@
       button:hover { border-color: var(--accent); }
     }
     .card {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -93,11 +94,25 @@
       text-align: start;
       font-size: 1.125rem;
     }
+    .card-totals { display: grid; justify-items: end; margin-inline-start: auto; }
     .count {
       color: var(--accent);
       font-size: clamp(1.875rem, 6vw, 2.5rem);
       font-variant-numeric: tabular-nums lining-nums;
       line-height: 1.15;
+    }
+    .draw-count, .stack-badge {
+      font-size: .875rem;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    .draw-count { color: var(--muted); }
+    .standing { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .stack-badge {
+      padding: .15rem .55rem;
+      border-radius: 1rem;
+      background: var(--soft);
+      color: var(--accent);
+      font-weight: 650;
     }
     .leader { margin-block: .8rem 1.25rem; font-weight: 650; }
     .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
@@ -123,6 +138,65 @@
     dialog h1 { font-size: 1.375rem; }
     dialog p { margin-block: .55rem 1.15rem; }
     .confirm { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .stack-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      overflow: clip;
+      background: #18171590;
+      pointer-events: none;
+      animation: overlay-fade 1.5s both;
+    }
+    .stack-card {
+      display: grid;
+      place-items: center;
+      inline-size: min(42vw, 10rem);
+      aspect-ratio: 5 / 7;
+      border: 4px solid #fffdf8;
+      border-radius: 1rem;
+      background: #a31e27;
+      color: #fff;
+      box-shadow: 0 .7rem 2rem #0006;
+      font-size: clamp(1.3rem, 10vw, 3rem);
+      font-weight: 750;
+      font-variant-numeric: tabular-nums lining-nums;
+      transform: scale(var(--card-scale));
+      animation: shake 1.5s;
+    }
+    .stack-card.wild {
+      background: conic-gradient(#a31e27 0 25%, #aa6909 0 50%, #22734d 0 75%, #2756a6 0);
+    }
+    .stack-card span { padding: .15em .35em; border-radius: .35rem; background: #242019; }
+    .card.is-shaking { animation: shake 1.5s; }
+    .draw-hit {
+      position: absolute;
+      inset-inline: .3rem;
+      inset-block-start: 50%;
+      translate: 0 -50%;
+      padding: .35rem .5rem;
+      border-radius: .35rem;
+      background: var(--accent);
+      color: var(--accent-text);
+      text-align: center;
+      pointer-events: none;
+      animation: overlay-fade 1.5s both;
+    }
+    @keyframes overlay-fade {
+      0%, 100% { opacity: 0; }
+      12%, 75% { opacity: 1; }
+    }
+    @keyframes shake {
+      8%, 24% { translate: var(--shake) 0; }
+      16%, 32% { translate: calc(-1 * var(--shake)) 0; }
+      44% { translate: 0 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stack-overlay, .draw-hit { animation-duration: .25s; }
+      .stack-card, .card.is-shaking { animation: none; }
+      .stack-card { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -134,11 +208,14 @@
 
     <p class="instruction">Tap a player to add a win.</p>
     <div class="cards">
-      <button type="button" class="card" data-player="Aqib"><span>Aqib</span><span class="count">0</span></button>
-      <button type="button" class="card" data-player="Ammad"><span>Ammad</span><span class="count">0</span></button>
-      <button type="button" class="card" data-player="Tahir"><span>Tahir</span><span class="count">0</span></button>
+      <button type="button" class="card" data-player="Aqib"><span>Aqib</span><span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span></button>
+      <button type="button" class="card" data-player="Ammad"><span>Ammad</span><span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span></button>
+      <button type="button" class="card" data-player="Tahir"><span>Tahir</span><span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span></button>
     </div>
-    <p id="leader" class="leader">Tie</p>
+    <div class="standing">
+      <p id="leader" class="leader">Tie</p>
+      <p id="stack-badge" class="stack-badge" hidden></p>
+    </div>
 
     <div class="actions">
       <button type="button" id="mic" aria-pressed="false" hidden>Mic<span id="mic-state" aria-hidden="true">Off</span></button>
@@ -152,15 +229,17 @@
     </div>
 
     <section class="recent" aria-labelledby="recent-title">
-      <h2 id="recent-title">Recent wins</h2>
-      <p id="empty" class="empty">No wins yet.</p>
+      <h2 id="recent-title">Recent activity</h2>
+      <p id="empty" class="empty">No wins or draws yet.</p>
       <ol id="recent" reversed hidden></ol>
     </section>
   </main>
 
+  <div id="effects" aria-hidden="true"></div>
+
   <dialog id="reset" aria-labelledby="reset-title" aria-describedby="reset-description">
     <h1 id="reset-title">Start a new game?</h1>
-    <p id="reset-description">This clears all recorded wins.</p>
+    <p id="reset-description">This clears the stack and all recorded wins and draws.</p>
     <form method="dialog" class="actions">
       <button value="cancel" autofocus>Cancel</button>
       <button value="confirm" class="confirm">Confirm</button>
@@ -168,12 +247,12 @@
   </dialog>
 
   <script src="./parse.js"></script>
+  <script src="./game.js"></script>
   <script src="./voice.js"></script>
   <script>
     "use strict";
 
-    const players = ["Aqib", "Ammad", "Tahir"];
-    const storageKey = "uno.v1";
+    const { players, load, save: saveEvents, update } = window.unoGame;
     const cards = document.querySelectorAll(".card");
     const leader = document.getElementById("leader");
     const recent = document.getElementById("recent");
@@ -184,38 +263,28 @@
     const mic = document.getElementById("mic");
     const micState = document.getElementById("mic-state");
     const dialog = document.getElementById("reset");
+    const stackBadge = document.getElementById("stack-badge");
+    const effects = document.getElementById("effects");
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const SynthUtterance = window.SpeechSynthesisUtterance;
     const synthesis = window.speechSynthesis;
-    let wins = loadWins();
+    let game = { stack: 0, events: [] };
+    let stackTimer;
 
-    function loadWins() {
-      let raw;
+    function loadScores() {
       try {
-        raw = localStorage.getItem(storageKey);
+        const { events, migrated, invalid } = load(localStorage);
+        game.events = events;
+        if (invalid) storageNote.textContent = "Saved scores are invalid. Starting at zero.";
+        if (migrated) save();
       } catch {
         storageNote.textContent = "Couldn’t read saved scores.";
-        return [];
       }
-      if (raw === null) return [];
-      try {
-        const saved = JSON.parse(raw);
-        if (Array.isArray(saved?.players) && saved.players.length === players.length &&
-            players.every((player, i) => saved.players[i] === player) &&
-            Array.isArray(saved.wins) && saved.wins.every((win) =>
-              players.includes(win?.player) && Number.isSafeInteger(win.at) && win.at >= 0)) {
-          return saved.wins;
-        }
-      } catch {
-        // Invalid JSON gets the same warning as invalid score data.
-      }
-      storageNote.textContent = "Saved scores are invalid. The next score change will replace them.";
-      return [];
     }
 
     function save() {
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ players, wins }));
+        saveEvents(localStorage, game.events);
         storageNote.textContent = "";
       } catch {
         storageNote.textContent = "Not saved";
@@ -223,33 +292,38 @@
     }
 
     function totals() {
-      const counts = { Aqib: 0, Ammad: 0, Tahir: 0 };
-      for (const win of wins) counts[win.player] += 1;
+      const counts = Object.fromEntries(players.map((player) => [player, { wins: 0, drawn: 0 }]));
+      for (const event of game.events) {
+        if (event.type === "win") counts[event.player].wins += 1;
+        else counts[event.player].drawn += event.n;
+      }
       return counts;
     }
 
-    function scoreText(player, count) {
-      return `${player}: ${count} ${count === 1 ? "win" : "wins"}`;
+    function winText(count) {
+      return `${count} ${count === 1 ? "win" : "wins"}`;
     }
 
     function render(counts) {
       for (const card of cards) {
         const player = card.dataset.player;
-        card.querySelector(".count").textContent = counts[player];
-        card.setAttribute("aria-label", `${scoreText(player, counts[player])}. Add a win.`);
+        const { wins, drawn } = counts[player];
+        card.querySelector(".count").textContent = wins;
+        card.querySelector(".draw-count").textContent = `drew ${drawn}`;
+        card.setAttribute("aria-label", `${player}: ${winText(wins)}, drew ${drawn}. Add a win.`);
       }
-      const highest = Math.max(...Object.values(counts));
-      const leaders = players.filter((player) => counts[player] === highest);
+      const highest = Math.max(...players.map((player) => counts[player].wins));
+      const leaders = players.filter((player) => counts[player].wins === highest);
       leader.textContent = leaders.length === 1 ? `${leaders[0]} leads` : "Tie";
 
-      recent.replaceChildren(...wins.slice(-5).reverse().map(({ player }) => {
+      recent.replaceChildren(...game.events.slice(-5).reverse().map(({ type, player, n }) => {
         const item = document.createElement("li");
-        item.textContent = player;
+        item.textContent = type === "win" ? `${player} won` : `${player} drew ${n}`;
         return item;
       }));
-      recent.start = wins.length;
-      recent.hidden = wins.length === 0;
-      empty.hidden = wins.length > 0;
+      recent.start = game.events.length;
+      recent.hidden = game.events.length === 0;
+      empty.hidden = game.events.length > 0;
     }
 
     function feedback(message) {
@@ -257,24 +331,100 @@
       voice.speak(message);
     }
 
-    function addWin(player) {
-      wins.push({ player, at: Date.now() });
-      save();
+    function applyGameAction(action) {
+      const previous = game;
+      game = update(game, action, Date.now());
+      if (game.stack !== previous.stack) {
+        clearTimeout(stackTimer);
+        stackBadge.hidden = game.stack === 0;
+        stackBadge.textContent = game.stack ? `Stack +${game.stack}` : "";
+        if (game.stack) {
+          stackTimer = setTimeout(() => {
+            applyGameAction({ cmd: "clearstack" });
+            status.textContent = "Stack expired";
+          }, 120000);
+        }
+      }
+      if (action.cmd === "new" || (previous.stack > 0 && game.stack === 0)) {
+        effects.replaceChildren();
+        for (const card of cards) {
+          card.classList.remove("is-shaking");
+          card.querySelector(".draw-hit")?.remove();
+        }
+      }
       const counts = totals();
-      render(counts);
-      feedback(scoreText(player, counts[player]));
+      if (game.events !== previous.events) {
+        save();
+        render(counts);
+      }
+      return counts;
+    }
+
+    function shakePlayer(player, amount, hitText) {
+      const card = [...cards].find((button) => button.dataset.player === player);
+      if (!card) return;
+      card.querySelector(".draw-hit")?.remove();
+      if (card.classList.contains("is-shaking")) {
+        card.classList.remove("is-shaking");
+        void card.offsetWidth;
+      }
+      card.style.setProperty("--shake", `${amount}px`);
+      card.classList.add("is-shaking");
+      if (!hitText) return;
+      const hit = document.createElement("span");
+      hit.className = "draw-hit";
+      hit.setAttribute("aria-hidden", "true");
+      hit.textContent = hitText;
+      hit.addEventListener("animationend", () => hit.remove(), { once: true });
+      card.append(hit);
+    }
+
+    function showStack({ fx, player }) {
+      const overlay = document.createElement("div");
+      overlay.className = "stack-overlay";
+      const card = document.createElement("div");
+      card.className = fx === 4 ? "stack-card wild" : "stack-card";
+      const shake = Math.min(game.stack + 2, 16);
+      card.style.setProperty("--shake", `${shake}px`);
+      card.style.setProperty("--card-scale", Math.min(1 + game.stack * .035, 1.45));
+      const count = document.createElement("span");
+      count.textContent = `+${game.stack}`;
+      card.append(count);
+      overlay.append(card);
+      overlay.addEventListener("animationend", (event) => {
+        if (event.target === overlay) overlay.remove();
+      });
+      effects.replaceChildren(overlay);
+      if (player) shakePlayer(player, Math.min(shake, 8));
+      status.textContent = `Stack +${game.stack}`;
+    }
+
+    function take(player) {
+      if (!game.stack) {
+        status.textContent = "No stack to take";
+        return;
+      }
+      const message = `${player} draws ${game.stack}!`;
+      applyGameAction({ cmd: "take", player });
+      shakePlayer(player, 8, message);
+      status.textContent = message;
+    }
+
+    function addWin(player) {
+      const counts = applyGameAction({ cmd: "win", player });
+      feedback(`${player}: ${winText(counts[player].wins)}`);
     }
 
     function undo() {
-      const last = wins.pop();
+      const last = game.events.at(-1);
       if (!last) {
-        feedback("No wins to undo");
+        feedback("No wins or draws to undo");
         return;
       }
-      save();
-      const counts = totals();
-      render(counts);
-      feedback(`Undid the last win. ${scoreText(last.player, counts[last.player])}`);
+      const counts = applyGameAction({ cmd: "undo" });
+      const { wins, drawn } = counts[last.player];
+      if (last.type === "win") feedback(`Undid the last win. ${last.player}: ${winText(wins)}`);
+      else feedback(`Undid the last draw. ${last.player} drew ${drawn}`);
     }
 
     function openReset() {
@@ -284,11 +434,19 @@
 
     function applyTranscript(text) {
       const result = window.parse(text);
-      if (result?.player) addWin(result.player);
+      if (result?.fx) {
+        applyGameAction(result);
+        showStack(result);
+      } else if (result?.cmd === "take") take(result.player);
+      else if (result?.cmd === "clearstack") {
+        applyGameAction(result);
+        status.textContent = "Stack cleared";
+      } else if (result?.player) addWin(result.player);
       else if (result?.cmd === "undo") undo();
       else if (result?.cmd === "score") {
         const counts = totals();
-        feedback(players.map((player) => scoreText(player, counts[player])).join(". "));
+        feedback(players.map((player) =>
+          `${player} ${winText(counts[player].wins)}, drew ${counts[player].drawn}`).join(". "));
       } else if (result?.cmd === "new") openReset();
       else feedback("Didn’t catch that");
     }
@@ -318,6 +476,9 @@
 
     for (const card of cards) {
       card.addEventListener("click", () => addWin(card.dataset.player));
+      card.addEventListener("animationend", (event) => {
+        if (event.target === card) card.classList.remove("is-shaking");
+      });
     }
     document.getElementById("undo").addEventListener("click", undo);
     document.getElementById("new-game").addEventListener("click", openReset);
@@ -327,9 +488,7 @@
       const confirmed = dialog.returnValue === "confirm";
       dialog.returnValue = "";
       if (confirmed) {
-        wins = [];
-        save();
-        render(totals());
+        applyGameAction({ cmd: "new" });
         status.textContent = "New game started.";
       }
       voice.dialogChanged();
@@ -337,6 +496,7 @@
 
     mic.hidden = !Recognition;
     if (!Recognition) voiceNote.textContent = "Voice recognition is unavailable. You can still tap to add wins.";
+    loadScores();
     render(totals());
   </script>
 </body>

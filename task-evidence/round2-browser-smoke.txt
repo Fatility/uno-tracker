@@ -1,0 +1,16 @@
+Edge 158.0.4370.61, http://localhost:8002/
+PASS desktop voice scoring, leader, recent wins, and spoken feedback
+PASS score command and unrecognized phrase feedback
+PASS voice undo and reload persistence
+PASS card tap and spoken tally
+PASS voice and button reset, Cancel-first focus, Cancel, Escape, Confirm, and reset persistence
+PASS 360px light/dark layout, 320px reflow, and 44px touch targets
+PASS requested stack-to-draw sequence, live mic, no effect speech, and five 360x780 captures
+PASS draw persistence, spoken score with draws, draw undo, and reload after undo
+PASS wild styling, reduced-motion fade, empty take, and stack reset by cancel, win, reload and new game
+PASS stack expiry uses two minutes from the latest contribution
+PASS malformed v2 storage backed up before overwrite, and failed save retains in-memory wins
+PASS unavailable microphone, visible keyboard focus, and keyboard scoring
+PASS v1 wins migrate to v2, and undo does not restore the legacy win on reload
+PASS manifest start and scope resolution, PNG sizes, and Apple touch icon
+PASS no browser console errors

@@ -7,6 +7,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parent
+SCREENS = ROOT / "screens/round2"
 URL = os.environ.get("UNO_TEST_URL", "http://localhost:8002/")
 FAKES = """
     window.testSpeech = { active: null, spoken: [] };
@@ -78,13 +79,14 @@ def desktop(browser, errors):
         say(page, phrase)
     scores(page, (0, 2, 1))
     expect(page.locator("#leader")).to_have_text("Ammad leads")
-    expect(page.locator("#recent li")).to_have_text(["Tahir", "Ammad", "Ammad"])
+    expect(page.locator("#recent li")).to_have_text(["Tahir won", "Ammad won", "Ammad won"])
     assert page.evaluate("testSpeech.spoken") == ["Ammad: 1 win", "Ammad: 2 wins", "Tahir: 1 win"]
     print("PASS desktop voice scoring, leader, recent wins, and spoken feedback")
 
     say(page, "score")
-    expect(page.locator("#status")).to_have_text("Aqib: 0 wins. Ammad: 2 wins. Tahir: 1 win")
-    assert page.evaluate("testSpeech.spoken.at(-1)") == "Aqib: 0 wins. Ammad: 2 wins. Tahir: 1 win"
+    scoreboard = "Aqib 0 wins, drew 0. Ammad 2 wins, drew 0. Tahir 1 win, drew 0"
+    expect(page.locator("#status")).to_have_text(scoreboard)
+    assert page.evaluate("testSpeech.spoken.at(-1)") == scoreboard
     say(page, "Ammad one Ammad one")
     expect(page.locator("#status")).to_have_text("Didn’t catch that")
     assert page.evaluate("testSpeech.spoken.at(-1)") == "Didn’t catch that"
@@ -147,25 +149,124 @@ def mobile(browser, errors):
     assert page.evaluate("""[...document.querySelectorAll("button")]
         .filter(button => button.getClientRects().length)
         .every(button => button.offsetHeight >= 44 && button.offsetWidth >= 44)""")
-    page.screenshot(path=ROOT / "screens/01-initial.png")
     page.get_by_role("button", name="Mic", exact=True).tap()
     for phrase in ("Ammad one", "Ammad one", "Tahir wins"):
         say(page, phrase)
     scores(page, (0, 2, 1))
-    page.wait_for_timeout(400)  # Let the browser's touch highlight fade before capture.
-    page.screenshot(path=ROOT / "screens/02-after-wins.png")
     page.get_by_role("button", name="New game").tap()
     expect(page.get_by_role("button", name="Cancel")).to_be_focused()
-    page.wait_for_timeout(400)
-    page.screenshot(path=ROOT / "screens/03-dialog-open.png")
     page.get_by_role("button", name="Cancel").tap()
     page.emulate_media(color_scheme="dark")
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(24, 23, 21)"
-    page.screenshot(path=ROOT / "screens/04-dark-mode.png")
     page.set_viewport_size({"width": 320, "height": 780})
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-    print("PASS 360px light/dark layout, 320px reflow, 44px touch targets, and four 360x780 captures")
+    print("PASS 360px light/dark layout, 320px reflow, and 44px touch targets")
+    page.close()
+
+
+def stacking(browser, errors):
+    page = browser.new_page(
+        viewport={"width": 360, "height": 780}, color_scheme="light",
+        is_mobile=True, has_touch=True, device_scale_factor=1,
+    )
+    page.add_init_script(FAKES)
+    attach_errors(page, errors)
+    load(page)
+    mic = page.get_by_role("button", name="Mic", exact=True)
+    badge = page.locator("#stack-badge")
+    aqib_draws = page.locator('[data-player="Aqib"] .draw-count')
+    mic.tap()
+    say(page, "Ammad one")
+    for phrase, amount in (("plus two", 2), ("Tahir plus two", 4)):
+        say(page, phrase)
+        expect(badge).to_have_text(f"Stack +{amount}")
+        expect(page.locator(".stack-card")).to_have_text(f"+{amount}")
+    expect(page.locator('[data-player="Tahir"]')).to_have_class("card is-shaking")
+    page.wait_for_function('getComputedStyle(document.querySelector(".stack-overlay")).opacity === "1"')
+    page.screenshot(path=SCREENS / "01-stack-plus-four.png")
+    expect(page.locator(".stack-overlay")).to_have_count(0)
+    expect(badge).to_be_visible()
+    page.screenshot(path=SCREENS / "02-stack-badge.png")
+
+    say(page, "Aqib takes")
+    hit = page.locator('[data-player="Aqib"] .draw-hit')
+    expect(hit).to_have_text("Aqib draws 4!")
+    page.wait_for_function('getComputedStyle(document.querySelector(".draw-hit")).opacity === "1"')
+    page.screenshot(path=SCREENS / "03-take-hit.png")
+    expect(page.locator("#status")).to_have_text("Aqib draws 4!")
+    expect(badge).to_be_hidden()
+    scores(page, (0, 1, 0))
+    expect(aqib_draws).to_have_text("drew 4")
+    expect(page.locator("#recent li")).to_have_text(["Aqib drew 4", "Ammad won"])
+    assert page.evaluate("testSpeech.spoken") == ["Ammad: 1 win"]
+    page.wait_for_function("Boolean(testSpeech.active)")
+    expect(hit).to_have_count(0)
+    page.screenshot(path=SCREENS / "04-draw-counts.png")
+    page.emulate_media(color_scheme="dark")
+    page.screenshot(path=SCREENS / "05-dark-mode.png")
+    print("PASS requested stack-to-draw sequence, live mic, no effect speech, and five 360x780 captures")
+
+    page.reload(wait_until="networkidle")
+    scores(page, (0, 1, 0))
+    expect(aqib_draws).to_have_text("drew 4")
+    mic.tap()
+    say(page, "score")
+    assert page.evaluate("testSpeech.spoken.at(-1)") == "Aqib 0 wins, drew 4. Ammad 1 win, drew 0. Tahir 0 wins, drew 0"
+    say(page, "undo")
+    expect(aqib_draws).to_have_text("drew 0")
+    page.reload(wait_until="networkidle")
+    scores(page, (0, 1, 0))
+    expect(aqib_draws).to_have_text("drew 0")
+    print("PASS draw persistence, spoken score with draws, draw undo, and reload after undo")
+
+    mic.tap()
+    say(page, "Aqib takes")
+    expect(page.locator("#status")).to_have_text("No stack to take")
+    page.emulate_media(reduced_motion="reduce")
+    say(page, "wild draw four")
+    assert page.locator(".stack-card").evaluate("""card =>
+        getComputedStyle(card).animationName === "none" &&
+        getComputedStyle(card).transform === "none" &&
+        getComputedStyle(card.parentElement).animationDuration === "0.25s" &&
+        getComputedStyle(card).backgroundImage.startsWith("conic-gradient")""")
+    say(page, "cancel")
+    expect(badge).to_be_hidden()
+    expect(page.locator(".stack-overlay")).to_have_count(0)
+    say(page, "plus two")
+    page.locator('[data-player="Tahir"]').tap()
+    expect(badge).to_be_hidden()
+    say(page, "+4")
+    page.reload(wait_until="networkidle")
+    expect(badge).to_be_hidden()
+    mic.tap()
+    for phrase in ("plus four", "Tahir takes", "plus two"):
+        say(page, phrase)
+    page.get_by_role("button", name="New game").tap()
+    page.get_by_role("button", name="Confirm").tap()
+    expect(badge).to_be_hidden()
+    scores(page, (0, 0, 0))
+    expect(page.locator(".draw-count")).to_have_text(["drew 0", "drew 0", "drew 0"])
+    print("PASS wild styling, reduced-motion fade, empty take, and stack reset by cancel, win, reload and new game")
+    page.close()
+
+
+def expiry(browser, errors):
+    page = browser.new_page()
+    page.clock.install()
+    page.add_init_script(FAKES)
+    attach_errors(page, errors)
+    load(page)
+    page.get_by_role("button", name="Mic", exact=True).click()
+    say(page, "plus two")
+    page.clock.fast_forward(60000)
+    say(page, "plus four")
+    page.clock.fast_forward(60000)
+    expect(page.locator("#stack-badge")).to_have_text("Stack +6")
+    page.clock.fast_forward(60000)
+    expect(page.locator("#stack-badge")).to_be_hidden()
+    expect(page.locator("#status")).to_have_text("Stack expired")
+    print("PASS stack expiry uses two minutes from the latest contribution")
     page.close()
 
 
@@ -174,21 +275,22 @@ def fallbacks(browser, errors):
     page.add_init_script(FAKES)
     page.add_init_script("""
         window.webkitSpeechRecognition = undefined;
-        localStorage.setItem("uno.v1", "{broken");
+        localStorage.setItem("uno.v2", "{broken");
     """)
     attach_errors(page, errors)
     load(page)
     scores(page, (0, 0, 0))
     expect(page.locator("#storage-note")).to_contain_text("Saved scores are invalid")
-    assert page.evaluate('localStorage.getItem("uno.v1")') == "{broken"
+    assert page.evaluate('localStorage.getItem("uno.v2")') == "{broken"
+    assert page.evaluate('Object.keys(localStorage).filter(key => key.startsWith("uno.v2.bad.")).map(key => localStorage.getItem(key))') == ["{broken"]
     page.locator('[data-player="Tahir"]').click()
     scores(page, (0, 0, 1))
-    assert page.evaluate('JSON.parse(localStorage.getItem("uno.v1")).wins[0].player') == "Tahir"
+    assert page.evaluate('JSON.parse(localStorage.getItem("uno.v2")).events[0].player') == "Tahir"
     page.evaluate("""() => { Storage.prototype.setItem = () => { throw new Error("Storage blocked"); }; }""")
     page.locator('[data-player="Ammad"]').click()
     scores(page, (0, 1, 1))
     expect(page.locator("#storage-note")).to_have_text("Not saved")
-    print("PASS malformed storage kept until new action, and failed save retains in-memory wins")
+    print("PASS malformed v2 storage backed up before overwrite, and failed save retains in-memory wins")
     page.close()
 
     page = browser.new_page()
@@ -198,12 +300,35 @@ def fallbacks(browser, errors):
     expect(page.locator("#mic")).to_be_hidden()
     expect(page.locator("#voice-note")).to_contain_text("You can still tap")
     page.keyboard.press("Tab")
-    aqib = page.get_by_role("button", name="Aqib: 0 wins. Add a win.")
+    aqib = page.get_by_role("button", name="Aqib: 0 wins, drew 0. Add a win.")
     expect(aqib).to_be_focused()
     assert aqib.evaluate("(button) => getComputedStyle(button).outlineStyle") == "solid"
     page.keyboard.press("Space")
     scores(page, (1, 0, 0))
     print("PASS unavailable microphone, visible keyboard focus, and keyboard scoring")
+    page.close()
+
+
+def migration(browser, errors):
+    page = browser.new_page()
+    page.add_init_script(FAKES)
+    page.add_init_script("""
+        window.legacyScores = JSON.stringify({
+            players: ["Aqib", "Ammad", "Tahir"], wins: [{ player: "Ammad", at: 10 }],
+        });
+        localStorage.setItem("uno.v1", legacyScores);
+    """)
+    attach_errors(page, errors)
+    load(page)
+    scores(page, (0, 1, 0))
+    assert page.evaluate('localStorage.getItem("uno.v1") === legacyScores')
+    assert page.evaluate('JSON.parse(localStorage.getItem("uno.v2")).events') == [
+        {"type": "win", "player": "Ammad", "at": 10},
+    ]
+    page.get_by_role("button", name="Undo").click()
+    page.reload(wait_until="networkidle")
+    scores(page, (0, 0, 0))
+    print("PASS v1 wins migrate to v2, and undo does not restore the legacy win on reload")
     page.close()
 
 
@@ -243,7 +368,10 @@ with sync_playwright() as p:
     errors = []
     desktop(browser, errors)
     mobile(browser, errors)
+    stacking(browser, errors)
+    expiry(browser, errors)
     fallbacks(browser, errors)
+    migration(browser, errors)
     manifest(browser, errors)
     assert not errors, errors
     print("PASS no browser console errors")

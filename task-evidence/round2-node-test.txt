@@ -1,0 +1,32 @@
+✔ stack contributions add and take moves the total to a draw event (1.4867ms)
+✔ a win, clear or new game resets the stack with the expected events (0.1561ms)
+✔ undo removes the latest event of either type (0.1201ms)
+✔ v1 migration preserves every win and the original v1 record (0.4103ms)
+✔ invalid v1 and v2 records are backed up under their own keys (0.3709ms)
+✔ recognizes only complete player phrases and normalizes case, spacing and punctuation (1.866ms)
+✔ recognizes the four command phrases (0.1502ms)
+✔ rejects other text, combined phrases and empty input (0.2107ms)
+✔ also exposes the parser as a Node default import (5.1309ms)
+✔ recognizes complete named and unnamed stack contributions (0.3116ms)
+✔ recognizes take and clear commands and rejects incomplete or combined commands (0.2013ms)
+✔ a one-result session consumes one final result and ignores interim and repeated results (1.8788ms)
+✔ turning the toggle off discards late events and cancels pending restart (0.2462ms)
+✔ two sessions can count the same phrase and a retired session cannot count (0.2432ms)
+✔ speech stops recognition and restart waits for speech, dialog and recognition end (0.3172ms)
+✔ permission errors turn the mic off and explain how to allow access (0.3665ms)
+✔ three consecutive errors turn the mic off after retries with backoff (0.2151ms)
+✔ a successful result resets the failure counter and normal no-speech or aborted can re-arm (0.1934ms)
+✔ three instant ends back off then turn the mic off (0.1616ms)
+✔ an immediate aborted error counts once and backs off before retrying (0.1909ms)
+✔ the listening watchdog aborts a hung session and releases it if end is missing (0.2258ms)
+✔ speech keeps only the newest message queued behind the current utterance (0.1888ms)
+✔ stalled starts expire and stop the mic after three failed attempts (0.5134ms)
+✔ speech watchdog unblocks recognition, and hiding the page cancels pending work (0.556ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.3946

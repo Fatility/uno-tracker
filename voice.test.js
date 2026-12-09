@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const createVoiceController = require("./voice.js");
 
-function setup({ autoStart = true, autoEnd = true } = {}) {
+function setup({ autoStart = true, autoEnd = true, instantEnd = false } = {}) {
   const sessions = [];
   const applied = [];
   const messages = [];
@@ -22,6 +22,7 @@ function setup({ autoStart = true, autoEnd = true } = {}) {
         start() {
           this.started = true;
           if (autoStart) this.onstart();
+          if (instantEnd) this.onend();
         },
         abort() {
           this.aborted = true;
@@ -47,6 +48,7 @@ function setup({ autoStart = true, autoEnd = true } = {}) {
       return id;
     },
     unschedule: (id) => timers.delete(id),
+    now: () => now,
   });
 
   function advance(ms = 0) {
@@ -178,11 +180,12 @@ test("three consecutive errors turn the mic off after retries with backoff", () 
   assert.equal(fake.sessions.length, 3);
 });
 
-test("a successful result resets the failure counter and no-speech or aborted can re-arm", () => {
+test("a successful result resets the failure counter and normal no-speech or aborted can re-arm", () => {
   const fake = setup();
   fake.controller.setEnabled(true);
   fake.advance();
   for (const error of ["network", "network", "no-speech", "aborted"]) {
+    fake.advance(1000);
     fake.sessions.at(-1).onerror({ error });
     fake.advance(400);
     assert.equal(fake.isEnabled(), true);
@@ -193,6 +196,62 @@ test("a successful result resets the failure counter and no-speech or aborted ca
   fake.sessions.at(-1).onerror({ error: "network" });
   fake.advance(400);
   assert.equal(fake.isEnabled(), true);
+});
+
+test("three instant ends back off then turn the mic off", () => {
+  const fake = setup({ instantEnd: true });
+  fake.controller.setEnabled(true);
+  fake.advance(399);
+  assert.equal(fake.sessions.length, 1);
+  fake.advance(1);
+  assert.equal(fake.sessions.length, 2);
+  fake.advance(399);
+  assert.equal(fake.sessions.length, 2);
+  fake.advance(1);
+  assert.equal(fake.isEnabled(), false);
+  assert.deepEqual(fake.messages, ["Tap mic to retry"]);
+  fake.advance(20000);
+  assert.equal(fake.sessions.length, 3);
+});
+
+test("an immediate aborted error counts once and backs off before retrying", () => {
+  const fake = setup();
+  fake.controller.setEnabled(true);
+  for (let i = 0; i < 3; i += 1) {
+    fake.sessions[i].onerror({ error: "aborted" });
+    fake.advance(399);
+    assert.equal(fake.sessions.length, i + 1);
+    assert.equal(fake.isEnabled(), i < 2);
+    fake.advance(1);
+  }
+  assert.deepEqual(fake.messages, ["Tap mic to retry"]);
+});
+
+test("the listening watchdog aborts a hung session and releases it if end is missing", () => {
+  const fake = setup({ autoEnd: false });
+  fake.controller.setEnabled(true);
+  const [first] = fake.sessions;
+  fake.advance(14999);
+  assert.equal(first.aborted, false);
+  fake.advance(1);
+  assert.equal(first.aborted, true);
+  fake.advance(999);
+  assert.equal(fake.sessions.length, 1);
+  fake.advance(1);
+  assert.equal(fake.sessions.length, 2);
+  assert.equal(fake.isEnabled(), true);
+  first.result("Ammad one");
+  assert.deepEqual(fake.applied, []);
+});
+
+test("speech keeps only the newest message queued behind the current utterance", () => {
+  const fake = setup();
+  for (const text of ["one", "two", "three", "four", "five"]) fake.controller.speak(text);
+  assert.deepEqual(fake.spoken.map(({ text }) => text), ["one"]);
+  fake.spoken[0].end();
+  assert.deepEqual(fake.spoken.map(({ text }) => text), ["one", "five"]);
+  fake.spoken[1].end();
+  assert.equal(fake.spoken.length, 2);
 });
 
 test("stalled starts expire and stop the mic after three failed attempts", () => {

@@ -11,9 +11,12 @@ function createVoiceController({
   isDialogOpen,
   schedule = setTimeout,
   unschedule = clearTimeout,
+  now = () => performance.now(),
 }) {
   const startTimeout = 8000;
+  const sessionTimeout = 15000;
   const endTimeout = 1000;
+  const rapidEnd = 1000;
   const retryDelay = 400;
   let enabled = false;
   let failures = 0;
@@ -21,7 +24,7 @@ function createVoiceController({
   let restartTimer;
   let retryAfter = 0;
   let utterance;
-  const speechQueue = [];
+  let queuedSpeech;
 
   function ready() {
     return enabled && isVisible() && !isDialogOpen() && !utterance;
@@ -32,10 +35,11 @@ function createVoiceController({
     restartTimer = undefined;
   }
 
-  function end(current) {
+  function end(current, failed = false) {
     if (session !== current) return;
     unschedule(current.timer);
     session = undefined;
+    if (failed) recordFailure();
     reconcile();
   }
 
@@ -96,10 +100,17 @@ function createVoiceController({
     recognizer.interimResults = false;
     recognizer.lang = "en-US";
     recognizer.maxAlternatives = 1;
+    function failedQuickly() {
+      return !current.consumed && now() - current.startedAt < rapidEnd;
+    }
+
     recognizer.onstart = () => {
       if (!active()) return;
       unschedule(current.timer);
-      current.timer = undefined;
+      current.timer = schedule(() => {
+        stop(current);
+        reconcile();
+      }, sessionTimeout);
     };
     recognizer.onresult = (event) => {
       if (!active() || current.consumed) return;
@@ -118,11 +129,11 @@ function createVoiceController({
         onMessage("Allow microphone access in your browser’s site settings, then tap Mic again.");
         return;
       }
-      if (error !== "no-speech" && error !== "aborted") recordFailure();
+      if ((error !== "no-speech" && error !== "aborted") || failedQuickly()) recordFailure();
       stop(current);
       reconcile();
     };
-    recognizer.onend = () => end(current);
+    recognizer.onend = () => end(current, active() && failedQuickly());
 
     current.timer = schedule(() => {
       if (!active()) return;
@@ -131,6 +142,7 @@ function createVoiceController({
       reconcile();
     }, startTimeout);
     try {
+      current.startedAt = now();
       recognizer.start();
     } catch {
       if (session !== current) return;
@@ -162,7 +174,8 @@ function createVoiceController({
   }
 
   function speakNext() {
-    const text = speechQueue.shift();
+    const text = queuedSpeech;
+    queuedSpeech = undefined;
     if (!text) {
       reconcile();
       return;
@@ -190,7 +203,7 @@ function createVoiceController({
 
   function speak(text) {
     if (!speakText || !isVisible()) return;
-    speechQueue.push(text);
+    queuedSpeech = text;
     if (!utterance) speakNext();
   }
 
@@ -198,7 +211,7 @@ function createVoiceController({
     if (!isVisible() && utterance) {
       unschedule(utterance.timer);
       utterance = undefined;
-      speechQueue.length = 0;
+      queuedSpeech = undefined;
       cancelSpeech();
     }
     reconcile();
