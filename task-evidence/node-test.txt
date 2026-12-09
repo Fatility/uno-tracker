@@ -1,0 +1,21 @@
+✔ recognizes only complete player phrases and normalizes case, spacing and punctuation (1.5402ms)
+✔ recognizes the four command phrases (0.1443ms)
+✔ rejects other text, combined phrases and empty input (0.1371ms)
+✔ also exposes the parser as a Node default import (4.596ms)
+✔ a one-result session consumes one final result and ignores interim and repeated results (1.5373ms)
+✔ turning the toggle off discards late events and cancels pending restart (0.2361ms)
+✔ two sessions can count the same phrase and a retired session cannot count (0.1527ms)
+✔ speech stops recognition and restart waits for speech, dialog and recognition end (0.8543ms)
+✔ permission errors turn the mic off and explain how to allow access (0.3276ms)
+✔ three consecutive errors turn the mic off after retries with backoff (0.1626ms)
+✔ a successful result resets the failure counter and no-speech or aborted can re-arm (0.1715ms)
+✔ stalled starts expire and stop the mic after three failed attempts (0.2161ms)
+✔ speech watchdog unblocks recognition, and hiding the page cancels pending work (0.1894ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.9113

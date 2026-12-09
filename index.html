@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181715" media="(prefers-color-scheme: dark)">
+  <title>UNO Tracker</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      color-scheme: light dark;
+      --page: #f7f4ee;
+      --surface: #fffdf8;
+      --text: #242019;
+      --muted: #60574e;
+      --border: #93877a;
+      --accent: #a31e27;
+      --accent-text: #fff;
+      --soft: #f8e5e3;
+      --focus: #2756a6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #181715;
+        --surface: #24211e;
+        --text: #fff3e5;
+        --muted: #c7baac;
+        --border: #877a6d;
+        --accent: #ffa6a8;
+        --accent-text: #321316;
+        --soft: #402429;
+        --focus: #a7caff;
+      }
+    }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font: 1rem/1.4 system-ui, sans-serif;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "kern" 1;
+      overflow-wrap: break-word;
+    }
+    main {
+      max-inline-size: 48rem;
+      margin-inline: auto;
+      padding: clamp(1.25rem, 5vw, 3rem) clamp(1rem, 5vw, 2.5rem);
+    }
+    header { display: flex; align-items: center; gap: .8rem; margin-block-end: 1.5rem; }
+    header img { flex: none; }
+    h1, h2, p { margin: 0; }
+    h1, h2 { line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: clamp(1.625rem, 5vw, 2.25rem); }
+    h1 span { letter-spacing: .06em; }
+    h2 { font-size: 1.125rem; }
+    .instruction, .empty, .status { color: var(--muted); }
+    .instruction { margin-block-end: .75rem; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+      gap: .65rem;
+    }
+    button {
+      min-block-size: 44px;
+      min-inline-size: 44px;
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      background: var(--surface);
+      color: var(--text);
+      padding: .6rem .85rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    button:active { border-color: var(--accent); }
+    @media (hover: hover) {
+      button:hover { border-color: var(--accent); }
+    }
+    .card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .3rem 1rem;
+      padding: .65rem .9rem;
+      min-block-size: 4.25rem;
+      text-align: start;
+      font-size: 1.125rem;
+    }
+    .count {
+      color: var(--accent);
+      font-size: clamp(1.875rem, 6vw, 2.5rem);
+      font-variant-numeric: tabular-nums lining-nums;
+      line-height: 1.15;
+    }
+    .leader { margin-block: .8rem 1.25rem; font-weight: 650; }
+    .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+    #mic[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
+    #mic-state { color: var(--muted); margin-inline-start: .25rem; font-weight: 400; }
+    .status { margin-block-end: 1.25rem; }
+    .status p:not(:empty) { margin-block-start: .45rem; }
+    .status p:empty, [hidden] { display: none; }
+    .recent { border-block-start: 1px solid var(--border); padding-block-start: 1rem; }
+    .empty { margin-block-start: .4rem; }
+    ol { margin-block: .5rem 0; padding-inline-start: 1.5rem; }
+    li { padding-block: .15rem; }
+    dialog {
+      inline-size: min(calc(100% - 2rem), 25rem);
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: .9rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop { background: #151015a8; overflow: hidden; overscroll-behavior: contain; }
+    dialog h1 { font-size: 1.375rem; }
+    dialog p { margin-block: .55rem 1.15rem; }
+    .confirm { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="./assets/icon.svg" width="40" height="40" alt="">
+      <h1><span>UNO</span> Tracker</h1>
+    </header>
+
+    <p class="instruction">Tap a player to add a win.</p>
+    <div class="cards">
+      <button type="button" class="card" data-player="Aqib"><span>Aqib</span><span class="count">0</span></button>
+      <button type="button" class="card" data-player="Ammad"><span>Ammad</span><span class="count">0</span></button>
+      <button type="button" class="card" data-player="Tahir"><span>Tahir</span><span class="count">0</span></button>
+    </div>
+    <p id="leader" class="leader">Tie</p>
+
+    <div class="actions">
+      <button type="button" id="mic" aria-pressed="false" hidden>Mic<span id="mic-state" aria-hidden="true">Off</span></button>
+      <button type="button" id="undo">Undo</button>
+      <button type="button" id="new-game">New game</button>
+    </div>
+    <div class="status" aria-live="polite" aria-atomic="true">
+      <p id="storage-note"></p>
+      <p id="voice-note"></p>
+      <p id="status"></p>
+    </div>
+
+    <section class="recent" aria-labelledby="recent-title">
+      <h2 id="recent-title">Recent wins</h2>
+      <p id="empty" class="empty">No wins yet.</p>
+      <ol id="recent" reversed hidden></ol>
+    </section>
+  </main>
+
+  <dialog id="reset" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <h1 id="reset-title">Start a new game?</h1>
+    <p id="reset-description">This clears all recorded wins.</p>
+    <form method="dialog" class="actions">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="confirm" class="confirm">Confirm</button>
+    </form>
+  </dialog>
+
+  <script src="./parse.js"></script>
+  <script src="./voice.js"></script>
+  <script>
+    "use strict";
+
+    const players = ["Aqib", "Ammad", "Tahir"];
+    const storageKey = "uno.v1";
+    const cards = document.querySelectorAll(".card");
+    const leader = document.getElementById("leader");
+    const recent = document.getElementById("recent");
+    const empty = document.getElementById("empty");
+    const storageNote = document.getElementById("storage-note");
+    const voiceNote = document.getElementById("voice-note");
+    const status = document.getElementById("status");
+    const mic = document.getElementById("mic");
+    const micState = document.getElementById("mic-state");
+    const dialog = document.getElementById("reset");
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SynthUtterance = window.SpeechSynthesisUtterance;
+    const synthesis = window.speechSynthesis;
+    let wins = loadWins();
+
+    function loadWins() {
+      let raw;
+      try {
+        raw = localStorage.getItem(storageKey);
+      } catch {
+        storageNote.textContent = "Couldn’t read saved scores.";
+        return [];
+      }
+      if (raw === null) return [];
+      try {
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved?.players) && saved.players.length === players.length &&
+            players.every((player, i) => saved.players[i] === player) &&
+            Array.isArray(saved.wins) && saved.wins.every((win) =>
+              players.includes(win?.player) && Number.isSafeInteger(win.at) && win.at >= 0)) {
+          return saved.wins;
+        }
+      } catch {
+        // Invalid JSON gets the same warning as invalid score data.
+      }
+      storageNote.textContent = "Saved scores are invalid. The next score change will replace them.";
+      return [];
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ players, wins }));
+        storageNote.textContent = "";
+      } catch {
+        storageNote.textContent = "Not saved";
+      }
+    }
+
+    function totals() {
+      const counts = { Aqib: 0, Ammad: 0, Tahir: 0 };
+      for (const win of wins) counts[win.player] += 1;
+      return counts;
+    }
+
+    function scoreText(player, count) {
+      return `${player}: ${count} ${count === 1 ? "win" : "wins"}`;
+    }
+
+    function render(counts) {
+      for (const card of cards) {
+        const player = card.dataset.player;
+        card.querySelector(".count").textContent = counts[player];
+        card.setAttribute("aria-label", `${scoreText(player, counts[player])}. Add a win.`);
+      }
+      const highest = Math.max(...Object.values(counts));
+      const leaders = players.filter((player) => counts[player] === highest);
+      leader.textContent = leaders.length === 1 ? `${leaders[0]} leads` : "Tie";
+
+      recent.replaceChildren(...wins.slice(-5).reverse().map(({ player }) => {
+        const item = document.createElement("li");
+        item.textContent = player;
+        return item;
+      }));
+      recent.start = wins.length;
+      recent.hidden = wins.length === 0;
+      empty.hidden = wins.length > 0;
+    }
+
+    function feedback(message) {
+      status.textContent = message;
+      voice.speak(message);
+    }
+
+    function addWin(player) {
+      wins.push({ player, at: Date.now() });
+      save();
+      const counts = totals();
+      render(counts);
+      feedback(scoreText(player, counts[player]));
+    }
+
+    function undo() {
+      const last = wins.pop();
+      if (!last) {
+        feedback("No wins to undo");
+        return;
+      }
+      save();
+      const counts = totals();
+      render(counts);
+      feedback(`Undid the last win. ${scoreText(last.player, counts[last.player])}`);
+    }
+
+    function openReset() {
+      dialog.showModal();
+      voice.dialogChanged();
+    }
+
+    function applyTranscript(text) {
+      const result = window.parse(text);
+      if (result?.player) addWin(result.player);
+      else if (result?.cmd === "undo") undo();
+      else if (result?.cmd === "score") {
+        const counts = totals();
+        feedback(players.map((player) => scoreText(player, counts[player])).join(". "));
+      } else if (result?.cmd === "new") openReset();
+      else feedback("Didn’t catch that");
+    }
+
+    const voice = window.createVoiceController({
+      createRecognizer: Recognition && (() => new Recognition()),
+      speakText: synthesis && SynthUtterance && ((text, onEnd, onError) => {
+        const utterance = new SynthUtterance(text);
+        utterance.lang = "en-US";
+        utterance.onend = onEnd;
+        utterance.onerror = onError;
+        synthesis.speak(utterance);
+      }),
+      cancelSpeech: () => synthesis?.cancel(),
+      applyTranscript,
+      onMicChange(enabled) {
+        mic.setAttribute("aria-pressed", String(enabled));
+        micState.textContent = enabled ? "On" : "Off";
+        voiceNote.textContent = enabled ? "Say a player’s name or a command." : "";
+      },
+      onMessage(message) {
+        voiceNote.textContent = message;
+      },
+      isVisible: () => document.visibilityState === "visible",
+      isDialogOpen: () => dialog.open,
+    });
+
+    for (const card of cards) {
+      card.addEventListener("click", () => addWin(card.dataset.player));
+    }
+    document.getElementById("undo").addEventListener("click", undo);
+    document.getElementById("new-game").addEventListener("click", openReset);
+    mic.addEventListener("click", () => voice.setEnabled(mic.getAttribute("aria-pressed") !== "true"));
+    document.addEventListener("visibilitychange", voice.visibilityChanged);
+    dialog.addEventListener("close", () => {
+      const confirmed = dialog.returnValue === "confirm";
+      dialog.returnValue = "";
+      if (confirmed) {
+        wins = [];
+        save();
+        render(totals());
+        status.textContent = "New game started.";
+      }
+      voice.dialogChanged();
+    });
+
+    mic.hidden = !Recognition;
+    if (!Recognition) voiceNote.textContent = "Voice recognition is unavailable. You can still tap to add wins.";
+    render(totals());
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+Edge 158.0.4370.61, http://localhost:8002/
+PASS desktop voice scoring, leader, recent wins, and spoken feedback
+PASS score command and unrecognized phrase feedback
+PASS voice undo and reload persistence
+PASS card tap and spoken tally
+PASS voice and button reset, Cancel-first focus, Cancel, Escape, Confirm, and reset persistence
+PASS 360px light/dark layout, 320px reflow, 44px touch targets, and four 360x780 captures
+PASS malformed storage kept until new action, and failed save retains in-memory wins
+PASS unavailable microphone, visible keyboard focus, and keyboard scoring
+PASS manifest start and scope resolution, PNG sizes, and Apple touch icon
+PASS no browser console errors
