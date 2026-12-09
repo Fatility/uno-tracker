@@ -4,6 +4,14 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | UNO-1 | M | Claude Opus 5.5 (main thread) | Codex gpt-6.2-sol (T3 verified) | Codex gpt-6.2-sol (T3 verified) | Claude Opus 5.5, fresh child each round (self-reported, unverified) | not measured | not measured | 1 round: 5 blockers, 3 notes, all accepted | 4 (round 4 = cap exception approved by Aqib for one blocker) | 7: restart loop, bad-data overwrite, speech queue, hung session, "<name> wild draw four" parse, backup spam, failure streak not reset on no-speech | no |
 | UNO-2 | M | Claude Opus 5.5 (main thread) | Codex gpt-6.2-sol (T3 verified) | Codex gpt-6.2-sol (T3 verified) | Claude Opus 5.5, fresh child each round (self-reported, unverified) | not measured | not measured | 1 round: 4 blockers, 3 notes, all accepted | 2 | 3: take count dipped 14→6→14 at impact, test mode enabled by URL, "cancel" with empty stack cut off running take | no |
+| UNO-3 | M | Claude Opus 5.5 (main thread) | Codex gpt-6.2-astra, low (T3 listed; executed-model field empty, unverified) | Codex gpt-6.2-sol (T3 listed; executed-model field empty, unverified) | Claude Opus 5.5, fresh child (self-reported, unverified) | not measured | not measured | 2 rounds: round 1 2 blockers, 2 notes, all accepted; round 2 none | 1 | 0 (3 notes, none blocking) | no |
+
+## UNO-3 notes
+- Trigger: Aqib's voice note of real use; names misheard (Ammad as Ahmed/Emad/Amid, Aqib as Akip), repeated names rejected.
+- Plan reviewer was Astra on low at Aqib's request; builder Sol per default rule.
+- Builder run used T3 runtime `full-access`, not Supervised. Flagged to Aqib.
+- Open notes, not fixed: "Ammad, Ammad." with inner comma returns null (pre-existing, only trailing punctuation stripped); lower-ranked alternative can award a win when top guess is unparsed (by design, watch in real use); no test for "Ammad Ammad takes" / "Ammad Ammad plus two" returning null.
+- Not tested: real microphone; whether the phone's browser returns more than one alternative.
 
 ## UNO-2 notes
 - Builder runs used T3 runtime `full-access`, not Supervised. Flagged to Aqib.
