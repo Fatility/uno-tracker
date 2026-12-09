@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Stack Up — Hand-hung Scoreboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@700;900&family=Barlow+Semi+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{background:#10161f;color:#eef1f4;font:500 16px/1.3 "Barlow Semi Condensed",sans-serif;padding:18px 14px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #24303f;padding-bottom:8px}
+h1{font:900 30px/1 "Big Shoulders Stencil Display";letter-spacing:.04em;text-transform:uppercase}
+.game{font:700 14px "Barlow Semi Condensed";letter-spacing:.12em;color:#8fa0b4}
+.row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;background:#18212d;padding:10px 12px 10px 14px;border-radius:4px}
+.name::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;background:var(--p);border-radius:2px}
+.name{font:700 22px "Barlow Semi Condensed";text-transform:uppercase;letter-spacing:.06em}
+.drew{font:700 13px "Barlow Semi Condensed";color:#8fa0b4;letter-spacing:.08em;text-align:right}
+.drew b{display:block;font:900 24px "Big Shoulders Stencil Display";color:#eef1f4}
+.plate{background:#eef1f4;color:#111;font:900 56px/1 "Big Shoulders Stencil Display";width:74px;height:74px;display:grid;place-items:center;border-radius:3px;box-shadow:inset 0 -4px 0 #c9d0d8}
+.lead .plate{outline:3px solid #ffcc1a;outline-offset:2px}
+.stack{background:#ffcc1a;color:#111;border-radius:4px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.stack small{font:700 14px "Barlow Semi Condensed";letter-spacing:.14em;text-transform:uppercase;display:block}
+.stack span{font:700 15px "Barlow Semi Condensed"}
+.stack b{font:900 76px/1 "Big Shoulders Stencil Display"}
+.status{color:#8fa0b4;font-size:15px}
+.controls{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:auto}
+.controls div{min-height:56px;border-radius:4px;display:grid;place-items:center;font:700 17px "Barlow Semi Condensed";text-transform:uppercase;letter-spacing:.08em;background:#18212d;border:2px solid #2b3848}
+.controls .mic{background:#ffcc1a;color:#111;border-color:#ffcc1a}
+h2{font:700 13px "Barlow Semi Condensed";letter-spacing:.16em;color:#8fa0b4;text-transform:uppercase}
+.past{display:grid;gap:4px}
+.past div{display:grid;grid-template-columns:70px 1fr 90px;padding:8px;align-items:center;border-bottom:1px solid #24303f;font-size:15px}
+.past div span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.past .no{font:900 18px "Big Shoulders Stencil Display";color:#eef1f4}
+</style></head><body>
+<header><h1>Stack Up</h1><span class="game">GAME 15</span></header>
+<div class="row" style="--p:#ff6b3d"><span class="name">Aqib</span><span class="drew">DREW<b>14</b></span><span class="plate">4</span></div>
+<div class="row lead" style="--p:#3ad1c5"><span class="name">Ammad</span><span class="drew">DREW<b>8</b></span><span class="plate">6</span></div>
+<div class="row" style="--p:#b48cff"><span class="name">Tahir</span><span class="drew">DREW<b>22</b></span><span class="plate">3</span></div>
+<div class="stack"><div><small>Stack live</small><span>+2 +4 · Tahir next</span></div><b>+6</b></div>
+<p class="status">Ammad leads · Say “Tahir takes” or add to the stack.</p>
+<h2>Past games</h2>
+<div class="past">
+<div><span class="no">G14</span><span>Tahir won</span><span>7 · 5 · 9</span></div>
+<div><span class="no">G13</span><span>Aqib won</span><span>9 · 6 · 4</span></div>
+</div>
+<div class="controls"><div class="mic">Mic on</div><div>Undo</div><div>New game</div></div>
+</body></html>

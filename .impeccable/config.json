@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-zoo.html"
+        ],
+        "createdAt": "2026-12-09T20:38:40.703Z",
+        "reason": "Claude: decision sketch reproduces the dealt catalog world's own cream ground (#F5F1E4, aww2-zoo-gardens-guide-map); not shipping UI"
+      }
+    ]
+  }
+}
