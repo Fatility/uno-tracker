@@ -138,64 +138,81 @@
     dialog h1 { font-size: 1.375rem; }
     dialog p { margin-block: .55rem 1.15rem; }
     .confirm { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-    .stack-overlay {
+    #effects {
       position: fixed;
       inset: 0;
       z-index: 2;
-      display: grid;
-      place-items: center;
       overflow: clip;
-      background: #18171590;
       pointer-events: none;
-      animation: overlay-fade 1.5s both;
     }
-    .stack-card {
+    .fx-particles, .fx-stack {
+      position: absolute;
+      inset: 0;
+    }
+    .fx-particles { inline-size: 100%; block-size: 100%; }
+    .fx-stack { display: grid; place-items: center; }
+    .fx-stack > * { grid-area: 1 / 1; }
+    .fx-stack-card {
       display: grid;
       place-items: center;
-      inline-size: min(42vw, 10rem);
+      inline-size: min(34vw, 8.5rem);
       aspect-ratio: 5 / 7;
-      border: 4px solid #fffdf8;
-      border-radius: 1rem;
+      border: 3px solid #fffdf8;
+      border-radius: .85rem;
       background: #a31e27;
       color: #fff;
-      box-shadow: 0 .7rem 2rem #0006;
-      font-size: clamp(1.3rem, 10vw, 3rem);
+      box-shadow: 0 .5rem 1.5rem #18171552;
+      font-size: clamp(1.3rem, 8vw, 2.5rem);
       font-weight: 750;
       font-variant-numeric: tabular-nums lining-nums;
-      transform: scale(var(--card-scale));
-      animation: shake 1.5s;
     }
-    .stack-card.wild {
+    .fx-stack-number, .fx-draw-number {
+      display: block;
+      block-size: 1.4em;
+      line-height: 1.4;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .fx-stack-number { text-align: center; }
+    .fx-roll-strip, .fx-roll-strip > span { display: block; }
+    .card-totals, .stack-badge { position: relative; }
+    .fx-draw-number {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-end: 0;
+      color: var(--muted);
+      font-size: .875rem;
+      font-variant-numeric: tabular-nums lining-nums;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .fx-wheel, .fx-wheel-color {
+      inline-size: min(63vw, 16rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+    }
+    .fx-wheel {
       background: conic-gradient(#a31e27 0 25%, #aa6909 0 50%, #22734d 0 75%, #2756a6 0);
     }
-    .stack-card span { padding: .15em .35em; border-radius: .35rem; background: #242019; }
-    .card.is-shaking { animation: shake 1.5s; }
-    .draw-hit {
+    .fx-flyer {
       position: absolute;
-      inset-inline: .3rem;
-      inset-block-start: 50%;
-      translate: 0 -50%;
-      padding: .35rem .5rem;
-      border-radius: .35rem;
-      background: var(--accent);
-      color: var(--accent-text);
-      text-align: center;
+      inset: -17px auto auto -12px;
+      inline-size: 24px;
+      block-size: 34px;
+      border: 2px solid #fffdf8;
+      border-radius: .3rem;
+      background: #a31e27;
+      box-shadow: 0 .2rem .5rem #18171540;
+    }
+    .fx-rim {
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+      border-radius: inherit;
+      box-shadow: inset 0 0 .7rem var(--soft);
+      opacity: 0;
       pointer-events: none;
-      animation: overlay-fade 1.5s both;
-    }
-    @keyframes overlay-fade {
-      0%, 100% { opacity: 0; }
-      12%, 75% { opacity: 1; }
-    }
-    @keyframes shake {
-      8%, 24% { translate: var(--shake) 0; }
-      16%, 32% { translate: calc(-1 * var(--shake)) 0; }
-      44% { translate: 0 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .stack-overlay, .draw-hit { animation-duration: .25s; }
-      .stack-card, .card.is-shaking { animation: none; }
-      .stack-card { transform: none; }
     }
   </style>
 </head>
@@ -249,6 +266,7 @@
   <script src="./parse.js"></script>
   <script src="./game.js"></script>
   <script src="./voice.js"></script>
+  <script src="./fx.js"></script>
   <script>
     "use strict";
 
@@ -264,7 +282,8 @@
     const micState = document.getElementById("mic-state");
     const dialog = document.getElementById("reset");
     const stackBadge = document.getElementById("stack-badge");
-    const effects = document.getElementById("effects");
+    const playerCard = (player) => Array.from(cards).find((card) => card.dataset.player === player);
+    const fx = window.unoFx.create(document.getElementById("effects"), playerCard);
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const SynthUtterance = window.SpeechSynthesisUtterance;
     const synthesis = window.speechSynthesis;
@@ -333,6 +352,7 @@
 
     function applyGameAction(action) {
       const previous = game;
+      if (!action.fx) fx.clear();
       game = update(game, action, Date.now());
       if (game.stack !== previous.stack) {
         clearTimeout(stackTimer);
@@ -345,13 +365,6 @@
           }, 120000);
         }
       }
-      if (action.cmd === "new" || (previous.stack > 0 && game.stack === 0)) {
-        effects.replaceChildren();
-        for (const card of cards) {
-          card.classList.remove("is-shaking");
-          card.querySelector(".draw-hit")?.remove();
-        }
-      }
       const counts = totals();
       if (game.events !== previous.events) {
         save();
@@ -360,54 +373,17 @@
       return counts;
     }
 
-    function shakePlayer(player, amount, hitText) {
-      const card = [...cards].find((button) => button.dataset.player === player);
-      if (!card) return;
-      card.querySelector(".draw-hit")?.remove();
-      if (card.classList.contains("is-shaking")) {
-        card.classList.remove("is-shaking");
-        void card.offsetWidth;
-      }
-      card.style.setProperty("--shake", `${amount}px`);
-      card.classList.add("is-shaking");
-      if (!hitText) return;
-      const hit = document.createElement("span");
-      hit.className = "draw-hit";
-      hit.setAttribute("aria-hidden", "true");
-      hit.textContent = hitText;
-      hit.addEventListener("animationend", () => hit.remove(), { once: true });
-      card.append(hit);
-    }
-
-    function showStack({ fx, player }) {
-      const overlay = document.createElement("div");
-      overlay.className = "stack-overlay";
-      const card = document.createElement("div");
-      card.className = fx === 4 ? "stack-card wild" : "stack-card";
-      const shake = Math.min(game.stack + 2, 16);
-      card.style.setProperty("--shake", `${shake}px`);
-      card.style.setProperty("--card-scale", Math.min(1 + game.stack * .035, 1.45));
-      const count = document.createElement("span");
-      count.textContent = `+${game.stack}`;
-      card.append(count);
-      overlay.append(card);
-      overlay.addEventListener("animationend", (event) => {
-        if (event.target === overlay) overlay.remove();
-      });
-      effects.replaceChildren(overlay);
-      if (player) shakePlayer(player, Math.min(shake, 8));
-      status.textContent = `Stack +${game.stack}`;
-    }
-
     function take(player) {
-      if (!game.stack) {
+      const n = game.stack;
+      if (!n) {
         status.textContent = "No stack to take";
         return;
       }
-      const message = `${player} draws ${game.stack}!`;
-      applyGameAction({ cmd: "take", player });
-      shakePlayer(player, 8, message);
-      status.textContent = message;
+      const fromRect = stackBadge.getBoundingClientRect();
+      const prevDrew = totals()[player].drawn;
+      const counts = applyGameAction({ cmd: "take", player });
+      status.textContent = `${player} draws ${n}!`;
+      fx.take({ player, n, prevDrew, newDrew: counts[player].drawn, fromRect, toEl: playerCard(player) });
     }
 
     function addWin(player) {
@@ -433,6 +409,7 @@
     }
 
     function openReset() {
+      fx.clear();
       dialog.showModal();
       voice.dialogChanged();
     }
@@ -440,16 +417,15 @@
     function applyTranscript(text) {
       const result = window.parse(text);
       if (result?.fx) {
+        const prevTotal = game.stack;
         applyGameAction(result);
-        showStack(result);
+        status.textContent = `Stack +${game.stack}`;
+        fx.stack({ total: game.stack, prevTotal, amount: result.fx, kind: result.fx, player: result.player });
       } else if (result?.cmd === "take") take(result.player);
       else if (result?.cmd === "clearstack") {
-        if (game.stack) {
-          applyGameAction(result);
-          status.textContent = "Stack cleared";
-        } else {
-          status.textContent = "No stack to clear";
-        }
+        const hadStack = game.stack > 0;
+        applyGameAction(result);
+        status.textContent = hadStack ? "Stack cleared" : "No stack to clear";
       } else if (result?.player) addWin(result.player);
       else if (result?.cmd === "undo") undo();
       else if (result?.cmd === "score") {
@@ -485,9 +461,6 @@
 
     for (const card of cards) {
       card.addEventListener("click", () => addWin(card.dataset.player));
-      card.addEventListener("animationend", (event) => {
-        if (event.target === card) card.classList.remove("is-shaking");
-      });
     }
     document.getElementById("undo").addEventListener("click", undo);
     document.getElementById("new-game").addEventListener("click", openReset);

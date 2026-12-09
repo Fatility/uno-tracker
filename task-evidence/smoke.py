@@ -7,8 +7,6 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parent
-SCREENS = Path(os.environ.get("UNO_ROUND2_SCREENS", ROOT / "screens/round2"))
-ROUND3_SCREENS = ROOT / "screens/round3"
 URL = os.environ.get("UNO_TEST_URL", "http://localhost:8002/")
 FAKES = """
     window.testSpeech = { active: null, spoken: [] };
@@ -166,90 +164,251 @@ def mobile(browser, errors):
     page.close()
 
 
+FIXTURE = """
+    localStorage.setItem("uno.v2", JSON.stringify({
+        players: ["Aqib", "Ammad", "Tahir"],
+        events: [{ type: "draw", player: "Aqib", n: 6, at: 10 }],
+    }));
+"""
+
+FX_TRACKER = """
+    window.fxPending = { timers: new Set(), frames: new Set() };
+    for (const [schedule, cancel, set] of [
+        ["setTimeout", "clearTimeout", fxPending.timers],
+        ["requestAnimationFrame", "cancelAnimationFrame", fxPending.frames],
+    ]) {
+        const enqueue = window[schedule];
+        const dequeue = window[cancel];
+        window[schedule] = (callback, ...args) => {
+            if (!new Error().stack.includes("/fx.js:")) return enqueue(callback, ...args);
+            const handle = enqueue((...values) => {
+                set.delete(handle);
+                callback(...values);
+            }, ...args);
+            set.add(handle);
+            return handle;
+        };
+        window[cancel] = (handle) => {
+            set.delete(handle);
+            return dequeue(handle);
+        };
+    }
+"""
+
+CLEAN = """() =>
+    !document.querySelector('#effects > *, .fx-rim, .fx-draw-number, .card[style], .draw-count[style], #stack-badge[style]') &&
+    document.getAnimations().length === 0 &&
+    fxPending.frames.size === 0 && fxPending.timers.size === 0
+"""
+
+
+def clean(page, *, immediate=True, timeout=5000):
+    if immediate:
+        assert page.evaluate(CLEAN), page.evaluate("""() => ({
+            nodes: document.querySelector('#effects').innerHTML,
+            timers: fxPending.timers.size, frames: fxPending.frames.size,
+            animations: document.getAnimations().length,
+        })""")
+    else:
+        page.wait_for_function(CLEAN, timeout=timeout)
+
+
 def stacking(browser, errors):
     page = browser.new_page(
         viewport={"width": 360, "height": 780}, color_scheme="light",
         is_mobile=True, has_touch=True, device_scale_factor=1,
     )
-    page.add_init_script(FAKES)
+    for script in (FAKES, FX_TRACKER, "if (!localStorage.getItem('uno.v2')) {" + FIXTURE + "}"):
+        page.add_init_script(script)
     attach_errors(page, errors)
     load(page)
     mic = page.get_by_role("button", name="Mic", exact=True)
     badge = page.locator("#stack-badge")
-    aqib_draws = page.locator('[data-player="Aqib"] .draw-count')
+    aqib = page.locator('[data-player="Aqib"]')
+    aqib_draws = aqib.locator(".draw-count")
     mic.tap()
-    say(page, "Ammad one")
-    for phrase, amount in (("plus two", 2), ("Tahir plus two", 4)):
+    for phrase, amount in (("+2", 2), ("Tahir +2", 4), ("+4", 8)):
         say(page, phrase)
         expect(badge).to_have_text(f"Stack +{amount}")
-        expect(page.locator(".stack-card")).to_have_text(f"+{amount}")
-    expect(page.locator('[data-player="Tahir"]')).to_have_class("card is-shaking")
-    page.wait_for_function('getComputedStyle(document.querySelector(".stack-overlay")).opacity === "1"')
-    page.screenshot(path=SCREENS / "01-stack-plus-four.png")
-    expect(page.locator(".stack-overlay")).to_have_count(0)
-    expect(badge).to_be_visible()
-    page.screenshot(path=SCREENS / "02-stack-badge.png")
-
+        expect(page.locator(".fx-stack-card")).to_have_count(1)
+        if amount == 4:
+            expect(page.locator('[data-player="Tahir"] .fx-rim')).to_have_count(1)
+        if amount == 8:
+            expect(page.locator(".fx-wheel")).to_have_count(1)
+            assert page.locator(".fx-stack-number .fx-roll-strip > span").all_text_contents() == [
+                "+4", "+5", "+6", "+7", "+8",
+            ]
+    page.keyboard.press("Tab")
+    aqib.focus()
     say(page, "Aqib takes")
-    hit = page.locator('[data-player="Aqib"] .draw-hit')
-    expect(hit).to_have_text("Aqib draws 4!")
-    page.wait_for_function('getComputedStyle(document.querySelector(".draw-hit")).opacity === "1"')
-    page.screenshot(path=SCREENS / "03-take-hit.png")
-    expect(page.locator("#status")).to_have_text("Aqib draws 4!")
     expect(badge).to_be_hidden()
-    scores(page, (0, 1, 0))
-    expect(aqib_draws).to_have_text("drew 4")
-    expect(page.locator("#recent li")).to_have_text(["Aqib drew 4", "Ammad won"])
-    assert page.evaluate("testSpeech.spoken") == ["Ammad: 1 win"]
+    expect(aqib_draws).to_have_text("drew 14")
+    expect(aqib).to_have_accessible_name("Aqib: 0 wins, drew 14. Add a win.")
+    expect(aqib).to_be_focused()
+    assert aqib.evaluate("button => getComputedStyle(button).outlineStyle") == "solid"
+    expect(page.locator("#status")).to_have_text("Aqib draws 8!")
+    expect(page.locator("#recent li")).to_have_text(["Aqib drew 8", "Aqib drew 6"])
+    expect(page.locator(".fx-flyer")).to_have_count(8)
+    expect(aqib.locator(".fx-draw-number")).to_have_attribute("aria-hidden", "true")
+    assert [event["n"] for event in page.evaluate('JSON.parse(localStorage.getItem("uno.v2")).events')] == [6, 8]
+    assert page.evaluate("testSpeech.spoken") == []
     page.wait_for_function("Boolean(testSpeech.active)")
-    expect(hit).to_have_count(0)
-    page.screenshot(path=SCREENS / "04-draw-counts.png")
-    page.emulate_media(color_scheme="dark")
-    page.screenshot(path=SCREENS / "05-dark-mode.png")
-    print("PASS requested stack-to-draw sequence, live mic, no effect speech, and five 360x780 captures")
+    clean(page, immediate=False)
+    print("PASS +2, named +2, +4, take commits one draw of eight, gives drew 14, retains focus and uses no speech")
 
     page.reload(wait_until="networkidle")
-    scores(page, (0, 1, 0))
-    expect(aqib_draws).to_have_text("drew 4")
+    scores(page, (0, 0, 0))
+    expect(aqib_draws).to_have_text("drew 14")
     mic.tap()
     say(page, "score")
-    assert page.evaluate("testSpeech.spoken.at(-1)") == "Aqib 0 wins, drew 4. Ammad 1 win, drew 0. Tahir 0 wins, drew 0"
+    assert page.evaluate("testSpeech.spoken.at(-1)") == "Aqib 0 wins, drew 14. Ammad 0 wins, drew 0. Tahir 0 wins, drew 0"
     say(page, "undo")
-    expect(aqib_draws).to_have_text("drew 0")
+    expect(aqib_draws).to_have_text("drew 6")
     page.reload(wait_until="networkidle")
-    scores(page, (0, 1, 0))
-    expect(aqib_draws).to_have_text("drew 0")
+    expect(aqib_draws).to_have_text("drew 6")
     print("PASS draw persistence, spoken score with draws, draw undo, and reload after undo")
 
     mic.tap()
     say(page, "Aqib takes")
     expect(page.locator("#status")).to_have_text("No stack to take")
-    page.emulate_media(reduced_motion="reduce")
-    say(page, "wild draw four")
-    assert page.locator(".stack-card").evaluate("""card =>
-        getComputedStyle(card).animationName === "none" &&
-        getComputedStyle(card).transform === "none" &&
-        getComputedStyle(card.parentElement).animationDuration === "0.25s" &&
-        getComputedStyle(card).backgroundImage.startsWith("conic-gradient")""")
+    clean(page)
+    print("PASS empty take leaves the saved count and effect resources unchanged")
+
+    say(page, "+4")
+    say(page, "Aqib takes")
+    old_flyer = page.locator(".fx-flyer").first.element_handle()
+    say(page, "+2")
+    assert not old_flyer.evaluate("node => node.isConnected")
+    expect(aqib_draws).to_have_text("drew 10")
+    expect(page.locator(".fx-flyer, .fx-draw-number")).to_have_count(0)
+    clean(page, immediate=False)
+    say(page, "Aqib takes")
+    say(page, "undo")
+    expect(aqib_draws).to_have_text("drew 10")
+    clean(page)
+    print("PASS take interrupted by replacement and undo cleans up while preserving committed counts")
+
+    for _ in range(5):
+        say(page, "+4")
+        assert page.locator(".fx-stack").count() == 1
+        assert page.evaluate("fxPending.frames.size <= 1 && fxPending.timers.size === 0")
     say(page, "cancel")
-    expect(badge).to_be_hidden()
-    expect(page.locator(".stack-overlay")).to_have_count(0)
-    say(page, "plus two")
+    clean(page)
+    print("PASS five rapid replacements and clear release all temporary resources")
+
+    say(page, "+4")
+    page.emulate_media(reduced_motion="reduce")
+    clean(page, immediate=False, timeout=350)
+    say(page, "+4")
+    expect(badge).to_have_text("Stack +8")
+    assert page.evaluate("""() => {
+        const [cue] = document.getAnimations();
+        return cue.effect.getTiming().duration === 250 &&
+            cue.effect.getKeyframes().every(frame => frame.opacity !== undefined && !frame.transform) &&
+            !document.querySelector('#effects > *') && !fxPending.frames.size;
+    }""")
+    say(page, "Aqib takes")
+    expect(aqib_draws).to_have_text("drew 18")
+    assert page.evaluate("""() => {
+        const [cue] = document.getAnimations();
+        return cue.effect.getTiming().duration === 250 &&
+            cue.effect.getKeyframes().every(frame => frame.opacity !== undefined && !frame.transform) &&
+            !document.querySelector('#effects > *, .fx-draw-number') && !fxPending.frames.size;
+    }""")
+    clean(page, immediate=False)
+    print("PASS preference change cancels motion and reduced-motion +4 and take use only 250 ms opacity")
+
+    page.emulate_media(reduced_motion="no-preference")
+    say(page, "+4")
     page.locator('[data-player="Tahir"]').tap()
     expect(badge).to_be_hidden()
+    clean(page)
     say(page, "+4")
     page.reload(wait_until="networkidle")
     expect(badge).to_be_hidden()
+    clean(page)
     mic.tap()
     for phrase in ("plus four", "Tahir takes", "plus two"):
         say(page, phrase)
     page.get_by_role("button", name="New game").tap()
+    clean(page)
     page.get_by_role("button", name="Confirm").tap()
     expect(badge).to_be_hidden()
     scores(page, (0, 0, 0))
     expect(page.locator(".draw-count")).to_have_text(["drew 0", "drew 0", "drew 0"])
-    print("PASS wild styling, reduced-motion fade, empty take, and stack reset by cancel, win, reload and new game")
+    print("PASS win, reload, and reset opening clear effect resources and reset confirms scores")
     page.close()
+
+
+def geometry_and_fallbacks(browser, errors):
+    page = browser.new_page(viewport={"width": 320, "height": 400}, device_scale_factor=3)
+    for script in (FAKES, FX_TRACKER):
+        page.add_init_script(script)
+    attach_errors(page, errors)
+    load(page)
+    page.locator("#mic").click()
+    page.evaluate("""() => {
+        document.body.style.minHeight = '1200px';
+        scrollTo(0, 90);
+    }""")
+    page.wait_for_function("scrollY === 90")
+    say(page, "+4")
+    assert page.locator("canvas").evaluate(
+        "canvas => canvas.width === 640 && canvas.height === 800 && canvas.getContext('2d').getTransform().a === 2"
+    )
+    page.set_viewport_size({"width": 326, "height": 400})
+    expect(page.locator("canvas")).to_have_attribute("width", "652")
+    assert page.locator("canvas").evaluate("canvas => canvas.getContext('2d').getTransform().a === 2")
+    source = page.locator("#stack-badge").bounding_box()
+    say(page, "Aqib takes")
+    assert page.locator(".fx-flyer").first.evaluate(r"""(node, source) => {
+        const start = node.getAnimations()[0].effect.getKeyframes()[0].transform;
+        const pos = start.match(/^translate\(([^,]+)px, ([^)]+)px\)/);
+        return Math.abs(Number(pos[1]) - (source.x + source.width / 2)) < .1 &&
+            Math.abs(Number(pos[2]) - (source.y + source.height / 2)) < .1;
+    }""", source)
+    page.evaluate("scrollTo(0, 210)")
+    clean(page, immediate=False, timeout=350)
+    expect(page.locator('[data-player="Aqib"] .draw-count')).to_have_text("drew 4")
+    say(page, "+4")
+    say(page, "Aqib takes")
+    expect(page.locator(".fx-flyer")).to_have_count(0)
+    expect(page.locator(".fx-draw-number")).to_have_count(0)
+    expect(page.locator('[data-player="Aqib"] .fx-rim')).to_have_count(1)
+    clean(page, immediate=False)
+    page.evaluate("scrollTo(0, 90)")
+    page.wait_for_function("scrollY === 90")
+    page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    say(page, "+2")
+    say(page, "Aqib takes")
+    expect(page.locator(".fx-flyer")).to_have_count(2)
+    page.set_viewport_size({"width": 360, "height": 405})
+    clean(page, immediate=False, timeout=350)
+    say(page, "+2")
+    page.evaluate("""() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    clean(page)
+    print("PASS 320px scrolled geometry, DPR cap and transform reset, offscreen cue, scroll, resize and hidden cleanup")
+    page.close()
+
+    for script in ("Element.prototype.animate = undefined", "HTMLCanvasElement.prototype.getContext = () => null"):
+        page = browser.new_page()
+        for init in (script, FAKES, FX_TRACKER):
+            page.add_init_script(init)
+        attach_errors(page, errors)
+        load(page)
+        page.locator("#mic").click()
+        say(page, "+4")
+        expect(page.locator("#stack-badge")).to_have_text("Stack +4")
+        expect(page.locator("canvas")).to_have_count(0)
+        say(page, "Aqib takes")
+        expect(page.locator('[data-player="Aqib"] .draw-count')).to_have_text("drew 4")
+        expect(page.locator("#status")).to_have_text("Aqib draws 4!")
+        clean(page, immediate=script.startswith("Element"))
+        page.close()
+    print("PASS unavailable WAAPI or canvas preserves saved scores, static values and live status")
 
 
 def review_fixes(browser, errors):
@@ -268,10 +427,8 @@ def review_fixes(browser, errors):
     say(page, "Ammad wild draw four")
     expect(badge).to_be_visible()
     expect(badge).to_have_text("Stack +4")
-    expect(page.locator(".stack-card.wild")).to_have_text("+4")
-    expect(page.locator('[data-player="Ammad"]')).to_have_class("card is-shaking")
-    page.wait_for_function('getComputedStyle(document.querySelector(".stack-overlay")).opacity === "1"')
-    page.screenshot(path=ROUND3_SCREENS / "01-named-wild-four.png")
+    expect(page.locator(".fx-wheel")).to_have_count(1)
+    expect(page.locator('[data-player="Ammad"] .fx-rim')).to_have_count(1)
     say(page, "cancel")
     expect(status).to_have_text("Stack cleared")
     print("PASS named wild draw four shows the +4 wild overlay and Stack +4 badge")
@@ -282,10 +439,9 @@ def review_fixes(browser, errors):
     say(page, "undo")
     expect(status).to_have_text("Stack cleared")
     expect(badge).to_be_hidden()
-    expect(page.locator(".stack-overlay")).to_have_count(0)
+    expect(page.locator("#effects > *")).to_have_count(0)
     expect(page.locator("#recent li")).to_have_text(["Ammad won"])
     assert page.evaluate('localStorage.getItem("uno.v2")') == saved_score
-    page.screenshot(path=ROUND3_SCREENS / "02-undo-cleared-stack.png")
     say(page, "undo")
     expect(status).to_have_text("Undid the last win. Ammad: 0 wins")
     scores(page, (0, 0, 0))
@@ -312,6 +468,7 @@ def expiry(browser, errors):
     page = browser.new_page()
     page.clock.install()
     page.add_init_script(FAKES)
+    page.add_init_script(FX_TRACKER)
     attach_errors(page, errors)
     load(page)
     page.get_by_role("button", name="Mic", exact=True).click()
@@ -323,7 +480,8 @@ def expiry(browser, errors):
     page.clock.fast_forward(60000)
     expect(page.locator("#stack-badge")).to_be_hidden()
     expect(page.locator("#status")).to_have_text("Stack expired")
-    print("PASS stack expiry uses two minutes from the latest contribution")
+    clean(page)
+    print("PASS stack expiry uses two minutes from the latest contribution and releases effect resources")
     page.close()
 
 
@@ -429,6 +587,7 @@ if __name__ == "__main__":
         desktop(browser, errors)
         mobile(browser, errors)
         stacking(browser, errors)
+        geometry_and_fallbacks(browser, errors)
         review_fixes(browser, errors)
         expiry(browser, errors)
         fallbacks(browser, errors)

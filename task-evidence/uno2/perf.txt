@@ -1,0 +1,22 @@
+Edge 158.0.4370.61, 360x780, DPR 1, CDP CPU rate 4x, 3 fresh pages per build/scenario
+Idle is median rAF interval, p95 is nearest-rank rAF interval, long tasks use PerformanceObserver.
+Tap latency uses trusted click timeStamp to the score DOM mutation observer.
+BASE take-12   #1: idle 16.7 ms, p95 16.8 ms (1.01x), 95 intervals in 1608 ms, long tasks [], tap n/a, idle cleanup False
+BASE take-12   #2: idle 16.7 ms, p95 16.9 ms (1.01x), 96 intervals in 1618 ms, long tasks [], tap n/a, idle cleanup False
+BASE take-12   #3: idle 16.7 ms, p95 16.9 ms (1.01x), 95 intervals in 1601 ms, long tasks [], tap n/a, idle cleanup False
+HEAD take-12   #1: idle 16.7 ms, p95 16.8 ms (1.01x), 88 intervals in 1634 ms, long tasks [], tap n/a, idle cleanup True
+HEAD take-12   #2: idle 16.7 ms, p95 16.9 ms (1.01x), 98 intervals in 1637 ms, long tasks [], tap n/a, idle cleanup True
+HEAD take-12   #3: idle 16.7 ms, p95 16.8 ms (1.01x), 97 intervals in 1627 ms, long tasks [], tap n/a, idle cleanup True
+BASE replace-5 #1: idle 16.6 ms, p95 16.9 ms (1.02x), 100 intervals in 1696 ms, long tasks [], tap n/a, idle cleanup True
+BASE replace-5 #2: idle 16.7 ms, p95 16.8 ms (1.01x), 100 intervals in 1684 ms, long tasks [], tap n/a, idle cleanup True
+BASE replace-5 #3: idle 16.7 ms, p95 16.8 ms (1.01x), 100 intervals in 1693 ms, long tasks [], tap n/a, idle cleanup True
+HEAD replace-5 #1: idle 16.7 ms, p95 16.8 ms (1.01x), 102 intervals in 1711 ms, long tasks [], tap n/a, idle cleanup True
+HEAD replace-5 #2: idle 16.7 ms, p95 16.9 ms (1.01x), 102 intervals in 1724 ms, long tasks [], tap n/a, idle cleanup True
+HEAD replace-5 #3: idle 16.7 ms, p95 16.8 ms (1.01x), 102 intervals in 1724 ms, long tasks [], tap n/a, idle cleanup True
+BASE tap       #1: idle 16.7 ms, p95 16.9 ms (1.01x), 52 intervals in 886 ms, long tasks [], tap 9.8 ms, idle cleanup True
+BASE tap       #2: idle 16.7 ms, p95 16.8 ms (1.01x), 53 intervals in 891 ms, long tasks [], tap 21.2 ms, idle cleanup True
+BASE tap       #3: idle 16.7 ms, p95 16.8 ms (1.01x), 53 intervals in 901 ms, long tasks [], tap 18.7 ms, idle cleanup True
+HEAD tap       #1: idle 16.7 ms, p95 16.8 ms (1.01x), 56 intervals in 944 ms, long tasks [], tap 32.5 ms, idle cleanup True
+HEAD tap       #2: idle 16.7 ms, p95 16.9 ms (1.01x), 55 intervals in 937 ms, long tasks [], tap 30.6 ms, idle cleanup True
+HEAD tap       #3: idle 16.7 ms, p95 16.9 ms (1.01x), 56 intervals in 948 ms, long tasks [], tap 39.1 ms, idle cleanup True
+HEAD gates: PASS

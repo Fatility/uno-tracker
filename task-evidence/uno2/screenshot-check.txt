@@ -1,0 +1,6 @@
+PASS 12 fixed-time before/after screenshot pairs across light, dark and reduced motion
+PASS dimensions of all 24 screenshots are 360x780
+PASS repeat capture matched exactly on 22 of 24 screenshots
+PASS maximum repeat-capture channel difference was 1 of 255 on the remaining two PNGs
+  HEAD dark stack flip: 1 changed pixel
+  BASE reduced-motion take impact: 144 changed pixels

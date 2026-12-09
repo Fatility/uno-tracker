@@ -53,3 +53,31 @@ Run the browser smoke suite with `python -u task-evidence/smoke.py` while the he
 - [Node test output](round4-node-test.txt) records 31 passes, zero failures, and zero skips, including the immediate-end and immediate-abort cases. [Edge smoke output](round4-browser-smoke.txt) records 19 passing checks. Speech recognition and synthesis used browser fakes. Physical audio was outside the run.
 - The smoke runner now runs only when invoked as a script. An import probe verified that importing it does not launch Playwright. The script ran against the head server from an identical temporary copy so its existing screenshot calls left repository evidence intact. The head server remained available on port 8002.
 - T3 lists the builder as Codex `gpt-6.2-sol` with `full-access` runtime. The run details have no separate executed-model value.
+
+## UNO-2 builder evidence
+
+- The draw is saved and rendered before the take effect starts. For a saved draw total of six, the fixture adds +2, +2, and +4, then takes the stack. The result is one new persisted draw event of eight, “drew 14” in the scoreboard and accessible name, “Aqib draws 8!” in the live region, and zero speech synthesis calls.
+- [Node tests](uno2/node-test.txt), [Edge browser smoke](uno2/browser-smoke.txt), and [subpath smoke](uno2/subpath-smoke.txt) cover the animation limits, cancellation, keyboard focus, reduced motion, and static fallback. The browser suite uses recognition and synthesis fakes. Physical microphone input, actual screen-reader announcements, and other browser engines were outside the run.
+- [4× CPU performance results](uno2/perf.txt) use three fresh, unpaused Edge pages per build and workload. The draw workload uses a 12-card stack in both builds. The head also asserts 12 flyers. Head passed every gate with particles enabled. The p95 frame interval was 16.8–16.9 ms on both builds against a median idle interval of 16.6–16.7 ms. Neither build reported a long task. Head cleaned up after every workload. The baseline draw kept its inline shake style on the player card. Tap-to-score update, measured from the trusted click timestamp to the DOM mutation, was 9.8–21.2 ms on base and 30.6–39.1 ms on head.
+- Consulted Modern Web Guidance for motion, physics-based easing, and interaction latency. The legacy scan returned zero findings across 38 covered guides. Effects animate transform and opacity. The real values, live status, and focus indicator remain available during cancellation and reduced-motion feedback. MDN identifies the WAAPI completion promise and conic gradient as widely available. [Motion](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/ui-behaviors/motion.md), [WAAPI completion](https://developer.mozilla.org/en-US/docs/Web/API/Animation/finished), [conic gradient](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/conic-gradient)
+- T3 thread details list Codex `gpt-6.2-sol`. The inherited runtime was `full-access`. The run details have no separate executed-model value.
+
+### UNO-2 review servers and captures
+
+[BASE on port 8001](http://localhost:8001/) serves detached commit `41237130c48f7da1a674cc965af8fc5fd789d6ba` from a worktree outside the repository. [HEAD on port 8002](http://localhost:8002/) serves `feat/uno-animations`. Both use loopback and require no login.
+
+Run these commands from the repository root in separate PowerShell windows to restart the servers. Create the base worktree once if it does not already exist.
+
+```powershell
+$unoBase = Join-Path $env:TEMP 'uno-tracker-UNO-2-base'
+if (-not (Test-Path -LiteralPath $unoBase)) { git worktree add --detach "$unoBase" 4123713 }
+python -m http.server 8001 --bind 127.0.0.1 --directory "$unoBase"
+```
+
+```powershell
+python -m http.server 8002 --bind 127.0.0.1
+```
+
+The [12 before/after screenshot pairs](uno2/screens/) use the same 360 × 780 viewport and draw fixture in light, dark, and reduced-motion modes. Use `python -B task-evidence/uno2_browser.py capture` to regenerate them. For head, `?fxtest=1` seeds the effects and exposes `unoFxTest.seek(ms)`. The harness pauses each effect animation and seeks the stack flip to 130 ms, the take impact to 740 ms, and both reduced-motion cues to 120 ms. For base, it pauses the existing CSS animations at the equivalent stages. For settled views, it finishes the base animations and seeks the head beyond the end. A second capture matched 22 images exactly. The remaining two differed by at most one level per color channel. [Screenshot check](uno2/screenshot-check.txt)
+
+Run `python -B task-evidence/uno2_browser.py perf` for the unpaused comparison.

@@ -20,7 +20,7 @@ Tap **Mic** and allow microphone access when prompted.
 | “Score” or “total” | Read each player’s wins and cards drawn. |
 | “New game” | Open the reset dialog. Cancel or confirm with the dialog buttons. |
 
-The stack clears when a win is recorded, after two minutes without a stack contribution, or when you reload. Stack and draw animations use text feedback and keep the microphone listening.
+The stack clears when a win is recorded, after two minutes without a stack contribution, or when you reload. The badge shows the current stack. When a player takes it, the app immediately saves the draw, updates the scoreboard, and announces the result in the page’s live status. The card and draw effects are silent, so the microphone keeps listening. The device’s Reduce Motion setting replaces the effects with a brief fade.
 
 The mic remains on between phrases until you turn it off. It pauses while feedback is spoken, while the reset dialog is open, or while the page is hidden. If the browser lacks speech recognition, use the score buttons. If you blocked microphone access, allow it in your browser’s site settings and tap **Mic** again.
 
@@ -30,7 +30,9 @@ Wins and draws use the browser’s `uno.v2` local storage. If only a valid `uno.
 
 ## Local development
 
-Run `node --test` for the parser, game, storage, and voice controller tests. To open the app, run `python -m http.server 8002 --bind 127.0.0.1` from the repository root and visit <http://localhost:8002/>.
+Run `node --test` for the parser, game, storage, voice, and animation helper tests. To open the app, run `python -m http.server 8002 --bind 127.0.0.1` from the repository root and visit <http://localhost:8002/>.
+
+Run `python -B task-evidence/smoke.py` against the local server with Python Playwright and Microsoft Edge installed. See the [UNO-2 builder evidence](task-evidence/notes.md#uno-2-builder-evidence) for the comparison servers, capture points, and benchmark commands.
 
 ## GitHub Pages
 
