@@ -421,18 +421,19 @@ def manifest(browser, errors):
     page.close()
 
 
-with sync_playwright() as p:
-    browser = p.chromium.launch(channel="msedge")
-    print(f"Edge {browser.version}, {URL}")
-    errors = []
-    desktop(browser, errors)
-    mobile(browser, errors)
-    stacking(browser, errors)
-    review_fixes(browser, errors)
-    expiry(browser, errors)
-    fallbacks(browser, errors)
-    migration(browser, errors)
-    manifest(browser, errors)
-    assert not errors, errors
-    print("PASS no browser console errors")
-    browser.close()
+if __name__ == "__main__":
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="msedge")
+        print(f"Edge {browser.version}, {URL}")
+        errors = []
+        desktop(browser, errors)
+        mobile(browser, errors)
+        stacking(browser, errors)
+        review_fixes(browser, errors)
+        expiry(browser, errors)
+        fallbacks(browser, errors)
+        migration(browser, errors)
+        manifest(browser, errors)
+        assert not errors, errors
+        print("PASS no browser console errors")
+        browser.close()

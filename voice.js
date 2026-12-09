@@ -109,6 +109,7 @@ function createVoiceController({
       if (!active()) return;
       unschedule(current.timer);
       current.timer = schedule(() => {
+        failures = 0;
         stop(current);
         reconcile();
       }, sessionTimeout);
@@ -131,6 +132,7 @@ function createVoiceController({
         return;
       }
       if ((error !== "no-speech" && error !== "aborted") || failedQuickly()) recordFailure();
+      else failures = 0;
       stop(current);
       reconcile();
     };
