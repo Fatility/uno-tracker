@@ -122,6 +122,29 @@ def subpath(browser):
             fx_url = page.locator('script[src="./fx.js"]').evaluate("script => script.src")
             assert fx_url == url + "fx.js"
             assert page.request.get(fx_url).ok
+            manifest_url = page.locator('link[rel="manifest"]').evaluate("link => link.href")
+            manifest = page.request.get(manifest_url).json()
+            assert manifest["name"] == manifest["short_name"] == "Stack Up"
+            assert manifest["id"] == "/uno-tracker/"
+            assert manifest["start_url"] == manifest["scope"] == "./"
+            assert manifest_url == url + "manifest.json"
+            assets = [
+                "assets/icon.svg", "assets/icons/microphone.svg",
+                "assets/icons/microphone-slash.svg", "assets/icons/arrow-counter-clockwise.svg",
+                "assets/fonts/bricolage-grotesque-latin.woff2",
+                *("assets/cards/" + name + ".webp" for name in
+                  ("plus2", "plus4", "back", "face-tangerine", "face-mint", "face-yellow")),
+            ]
+            for asset in assets:
+                assert page.request.get(url + asset).ok, asset
+            sizes = page.evaluate("""async icons => Promise.all(icons.map(async ({src}) => {
+                const image = new Image();
+                image.src = src;
+                await image.decode();
+                return [image.naturalWidth, image.naturalHeight];
+            }))""", manifest["icons"])
+            assert sizes == [[192, 192], [512, 512]]
+
             say(page, "+4")
             expect(page.locator(".fx-wheel")).to_have_count(1)
             say(page, "Aqib takes")
@@ -130,7 +153,7 @@ def subpath(browser):
         finally:
             server.shutdown()
             thread.join()
-    print("PASS relative ./fx.js loads and animates under /uno-tracker/")
+    print("PASS subpath manifest name, identity, start URL and scope, both decoded PNGs, all eleven assets, and stack/take effects")
 
 
 PERF_PROBE = """

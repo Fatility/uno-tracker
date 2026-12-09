@@ -1,7 +1,6 @@
 "use strict";
 
 const unoFx = (() => {
-  const colors = ["#a31e27", "#aa6909", "#22734d", "#2756a6"];
   const stackScale = (total) => Math.min(1 + total * 0.05, 1.6);
   const shakeAmplitude = (total) => Math.min(2 + total * 0.7, 10);
   const particleCount = (amount) => Math.min(amount * 10, 60);
@@ -41,8 +40,10 @@ const unoFx = (() => {
     function start() {
       clear();
       if (document.hidden || typeof effects.animate !== "function") return;
+      const style = getComputedStyle(document.documentElement);
+      const colors = [1, 2, 3, 4].map((index) => style.getPropertyValue("--fx-" + index).trim());
       active = {
-        id: ++nextId, animations: [], nodes: [], timers: new Set(), frame: 0, flying: false,
+        colors, id: ++nextId, animations: [], nodes: [], timers: new Set(), frame: 0, flying: false,
       };
       return active;
     }
@@ -148,7 +149,7 @@ const unoFx = (() => {
         const speed = 55 + random() * 170;
         return {
           vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-          size: 2 + random() * 5, color: colors[kind === 4 ? i % colors.length : 0],
+          size: 2 + random() * 5, color: run.colors[kind === 4 ? i % run.colors.length : 0],
         };
       });
       const started = performance.now();
@@ -192,7 +193,7 @@ const unoFx = (() => {
       if (!testing) run.frame = requestAnimationFrame(frame);
     }
 
-    function stack({ total, prevTotal, amount, kind, player }) {
+    function stack({ total, prevTotal, amount, kind, player, atRect }) {
       const run = start();
       if (!run) return;
       const namedCard = player && playerCard(player);
@@ -205,6 +206,14 @@ const unoFx = (() => {
 
       burst(run, total, kind);
       const stage = node(run, effects, "fx-stack");
+      const at = endpoint(atRect, effects.getBoundingClientRect());
+      if (at) {
+        stage.style.gridTemplateColumns = "100%";
+        stage.style.gridTemplateRows = "100%";
+        stage.style.translate = (at.x - effects.clientWidth / 2) + "px " +
+          (at.y - effects.clientHeight / 2) + "px";
+      }
+      const { colors } = run;
       if (kind === 4) {
         const selected = Math.floor(random() * colors.length);
         const color = node(run, stage, "fx-wheel-color");
@@ -221,10 +230,11 @@ const unoFx = (() => {
       }
 
       const card = node(run, stage, "fx-stack-card");
+      card.dataset.kind = kind;
       const scale = stackScale(total);
       const offset = shakeAmplitude(total);
       animate(run, card, [
-        { offset: 0, transform: "perspective(650px) rotateY(-84deg) scale(.7)", opacity: .4 },
+        { offset: 0, transform: "perspective(650px) translate(-40px, -28px) rotateY(-84deg) scale(.7)", opacity: .4 },
         { offset: .36, transform: `perspective(650px) rotateY(16deg) scale(${scale * 1.07})`, opacity: 1 },
         { offset: .53, transform: `perspective(650px) translateX(${offset}px) rotateY(-7deg) scale(${scale * .97})` },
         { offset: .71, transform: `perspective(650px) translateX(${-offset * .6}px) rotateY(3deg) scale(${scale})` },

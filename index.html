@@ -2,142 +2,379 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#181715" media="(prefers-color-scheme: dark)">
-  <title>UNO Tracker</title>
+  <meta name="theme-color" content="#f6f1e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2a1037" media="(prefers-color-scheme: dark)">
+  <title>Stack Up</title>
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <style>
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("./assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+      font-weight: 500 800;
+      font-display: swap;
+    }
     *, *::before, *::after { box-sizing: border-box; }
     :root {
       color-scheme: light dark;
-      --page: #f7f4ee;
-      --surface: #fffdf8;
-      --text: #242019;
-      --muted: #60574e;
-      --border: #93877a;
-      --accent: #a31e27;
-      --accent-text: #fff;
-      --soft: #f8e5e3;
-      --focus: #2756a6;
+      --bone: #f6f1e8;
+      --plum: #2a1037;
+      --table: #3d1c4e;
+      --tangerine: #ff5a1f;
+      --mint: #2ee6a8;
+      --yellow: #ffd23f;
+      --lilac: #b48cff;
+      --page: var(--bone);
+      --surface: #ede3e9;
+      --text: var(--plum);
+      --muted: #624b69;
+      --line: #806687;
+      --focus: #651a84;
+      --warning: #7b3156;
+      --fx-1: #cc410b;
+      --fx-2: #147451;
+      --fx-3: #946100;
+      --fx-4: #8152ce;
+      --rim: var(--plum);
+      --shadow: #2a103740;
+      --card-2: url("./assets/cards/plus2.webp");
+      --card-4: url("./assets/cards/plus4.webp");
+      --card-back: url("./assets/cards/back.webp");
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --page: #181715;
-        --surface: #24211e;
-        --text: #fff3e5;
-        --muted: #c7baac;
-        --border: #877a6d;
-        --accent: #ffa6a8;
-        --accent-text: #321316;
-        --soft: #402429;
-        --focus: #a7caff;
+        --page: var(--plum);
+        --surface: var(--table);
+        --text: var(--bone);
+        --muted: #d6c1dc;
+        --line: #a883b2;
+        --focus: var(--yellow);
+        --warning: #ffca99;
+        --fx-1: var(--tangerine);
+        --fx-2: var(--mint);
+        --fx-3: var(--yellow);
+        --fx-4: var(--lilac);
+        --shadow: #14082173;
       }
     }
+    html { scrollbar-color: var(--line) var(--page); }
     body {
       margin: 0;
       background: var(--page);
       color: var(--text);
-      font: 1rem/1.4 system-ui, sans-serif;
+      font: 500 1rem/1.4 "Bricolage Grotesque", system-ui, sans-serif;
       text-rendering: optimizeLegibility;
-      font-feature-settings: "kern" 1;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+    ::selection { background: var(--lilac); color: var(--plum); }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     main {
-      max-inline-size: 48rem;
+      max-inline-size: 53rem;
       margin-inline: auto;
-      padding: clamp(1.25rem, 5vw, 3rem) clamp(1rem, 5vw, 2.5rem);
+      padding: max(1.15rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+        max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
     }
-    header { display: flex; align-items: center; gap: .8rem; margin-block-end: 1.5rem; }
-    header img { flex: none; }
-    h1, h2, p { margin: 0; }
-    h1, h2 { line-height: 1.2; text-wrap: balance; }
-    h1 { font-size: clamp(1.625rem, 5vw, 2.25rem); }
-    h1 span { letter-spacing: .06em; }
-    h2 { font-size: 1.125rem; }
-    .instruction, .empty, .status { color: var(--muted); }
-    .instruction { margin-block-end: .75rem; }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: .65rem;
+      margin-block-end: 1.65rem;
     }
+    h1, h2, p { margin: 0; }
+    h1, h2 { line-height: 1.08; text-wrap: balance; }
+    h1 { font-size: clamp(2.5rem, 10.8vw, 4.25rem); font-weight: 800; letter-spacing: -.04em; }
+    h2 { font-size: 1.5rem; font-weight: 800; }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: .55rem;
+      background: var(--bone);
+      color: var(--plum);
+      padding: .3rem .55rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    #game-number { font-variant-numeric: tabular-nums; }
     button {
       min-block-size: 44px;
       min-inline-size: 44px;
-      border: 1px solid var(--border);
-      border-radius: .6rem;
       background: var(--surface);
       color: var(--text);
-      padding: .6rem .85rem;
+      border: 1px solid var(--line);
+      border-radius: .8rem;
+      padding: .45rem .65rem;
       font: inherit;
-      font-weight: 600;
+      font-weight: 800;
       cursor: pointer;
     }
-    button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-    button:active { border-color: var(--accent); }
+    :where(button, a[href], summary):focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    button:active, .past-strip:active { box-shadow: inset 0 0 0 2px currentColor; }
     @media (hover: hover) {
-      button:hover { border-color: var(--accent); }
+      button:hover, .past-strip:hover { box-shadow: inset 0 0 0 1px currentColor; }
+      .card:hover { box-shadow: 0 .45rem .85rem var(--shadow), inset 0 0 0 2px var(--plum); }
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(.4rem, 2.2vw, 1.25rem);
+      padding-block-start: .75rem;
     }
     .card {
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: .3rem 1rem;
-      padding: .65rem .9rem;
-      min-block-size: 4.25rem;
-      text-align: start;
-      font-size: 1.125rem;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      justify-items: center;
+      color: var(--plum);
+      background: var(--card-color) var(--face) center / 100% 100% no-repeat;
+      border: 5px solid var(--bone);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 .38rem .75rem var(--shadow);
+      min-block-size: 18.75rem;
+      padding: clamp(2.8rem, 13vw, 3.45rem) .2rem 1.25rem;
+      text-align: center;
+      font-size: clamp(1.05rem, 5.5vw, 2rem);
+      --rim: var(--plum);
     }
-    .card-totals { display: grid; justify-items: end; margin-inline-start: auto; }
+    .card[data-player="Aqib"] { --card-color: var(--tangerine); --face: url("./assets/cards/face-tangerine.webp"); }
+    .card[data-player="Ammad"] { --card-color: var(--mint); --face: url("./assets/cards/face-mint.webp"); }
+    .card[data-player="Tahir"] { --card-color: var(--yellow); --face: url("./assets/cards/face-yellow.webp"); }
+    .card.is-leading { translate: 0 -12px; }
+    .lead-tag {
+      position: absolute;
+      inset-block-start: .65rem;
+      font-size: .65rem;
+      letter-spacing: .08em;
+      line-height: 1;
+    }
+    .card-totals {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      grid-template-rows: 1fr auto;
+      inline-size: 100%;
+      gap: .25rem;
+    }
     .count {
-      color: var(--accent);
-      font-size: clamp(1.875rem, 6vw, 2.5rem);
-      font-variant-numeric: tabular-nums lining-nums;
-      line-height: 1.15;
-    }
-    .draw-count, .stack-badge {
-      font-size: .875rem;
+      align-self: center;
+      font-size: clamp(3.75rem, 20vw, 8.75rem);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: .95;
       font-variant-numeric: tabular-nums lining-nums;
     }
-    .draw-count { color: var(--muted); }
-    .standing { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .count[data-digits="2"] { font-size: clamp(2.65rem, 12vw, 6.5rem); }
+    .count[data-digits="3"] { font-size: clamp(1.75rem, 8vw, 4rem); }
+    .count[data-digits="4"] { font-size: clamp(1.25rem, 5vw, 3rem); }
+    .draw-count, .fx-draw-number { font: 700 clamp(.85rem, 4.1vw, 1.375rem)/1.4 "Bricolage Grotesque", system-ui, sans-serif; }
+    .draw-count, .stack-badge, .fx-draw-number { font-variant-numeric: tabular-nums lining-nums; }
+    .standing {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: .15rem .75rem;
+      margin-block: .9rem .75rem;
+    }
+    .leader { font-weight: 800; }
+    .instruction, .empty, .status { color: var(--muted); }
+    .instruction { font-size: .9rem; }
+    .table {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(6.75rem, .72fr);
+      align-items: center;
+      gap: .55rem;
+      min-block-size: 8.6rem;
+      padding: .8rem .7rem;
+      border-radius: 18px;
+      background: var(--table);
+      color: var(--bone);
+      box-shadow: inset 0 2px .5rem var(--shadow);
+      --rim: var(--bone);
+    }
+    .stack-fan {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-inline-size: 0;
+      block-size: 6.2rem;
+    }
+    .stack-fan > .stack-playing-card { grid-area: 1 / 1; }
+    .stack-playing-card {
+      display: grid;
+      place-items: center;
+      inline-size: clamp(2.35rem, 14.5vw, 4.3rem);
+      aspect-ratio: 5 / 7;
+      border: 2px solid var(--bone);
+      border-radius: .5rem;
+      color: var(--plum);
+      background: var(--art-color) var(--art) center / 100% 100% no-repeat;
+      box-shadow: 0 .3rem .65rem #17091a80;
+      font-size: 1.125rem;
+      font-weight: 800;
+      transform: translateX(var(--fan-x, 0)) rotate(var(--fan-angle, 0deg));
+    }
+    [data-kind="2"] { --art: var(--card-2); --art-color: var(--bone); }
+    [data-kind="4"] { --art: var(--card-4); --art-color: var(--yellow); }
+    .stack-fan:empty::before {
+      content: "";
+      inline-size: 3.65rem;
+      aspect-ratio: 5 / 7;
+      border: 2px dashed #c49ccc;
+      border-radius: .55rem;
+      transform: rotate(-9deg);
+    }
+    .stack-heading { font-size: .85rem; font-weight: 800; }
+    .stack-readout {
+      min-inline-size: 0;
+      padding-inline-start: .6rem;
+      border-inline-start: 1px solid #a883b2;
+    }
     .stack-badge {
-      padding: .15rem .55rem;
-      border-radius: 1rem;
-      background: var(--soft);
-      color: var(--accent);
-      font-weight: 650;
+      position: relative;
+      color: var(--yellow);
+      font-size: clamp(2.45rem, 12vw, 4.6rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -.035em;
     }
-    .leader { margin-block: .8rem 1.25rem; font-weight: 650; }
-    .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
-    #mic[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
-    #mic-state { color: var(--muted); margin-inline-start: .25rem; font-weight: 400; }
-    .status { margin-block-end: 1.25rem; }
-    .status p:not(:empty) { margin-block-start: .45rem; }
-    .status p:empty, [hidden] { display: none; }
-    .recent { border-block-start: 1px solid var(--border); padding-block-start: 1rem; }
-    .empty { margin-block-start: .4rem; }
-    ol { margin-block: .5rem 0; padding-inline-start: 1.5rem; }
-    li { padding-block: .15rem; }
+    .stack-badge[data-digits="4"] { font-size: clamp(1.8rem, 7.5vw, 3rem); }
+    .stack-hint { margin-block-start: .35rem; font-size: .9rem; }
+    .past-strip {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) .55rem;
+      align-items: center;
+      gap: .55rem;
+      min-block-size: 54px;
+      margin-block: 1rem .65rem;
+      padding: .5rem .65rem;
+      border: 1px solid var(--line);
+      border-radius: .8rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .past-strip strong { font-weight: 800; }
+    .past-strip::after {
+      content: "";
+      inline-size: .45rem;
+      block-size: .45rem;
+      border-block-start: 2px solid currentColor;
+      border-inline-end: 2px solid currentColor;
+      transform: rotate(45deg);
+    }
+    #past-preview {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: .79rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .1rem .35rem;
+    }
+    #past-preview span { white-space: nowrap; }
+    .actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    }
+    .actions button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .3rem;
+      min-block-size: 56px;
+    }
+    .tool-icon {
+      display: inline-block;
+      inline-size: 1.2em;
+      block-size: 1.2em;
+      flex: none;
+      background: currentColor;
+      mask: var(--glyph) center / contain no-repeat;
+    }
+    #mic { --glyph: url("./assets/icons/microphone-slash.svg"); }
+    #mic[aria-pressed="true"] {
+      --glyph: url("./assets/icons/microphone.svg");
+      background: var(--bone);
+      color: var(--plum);
+    }
+    #mic-state { font-size: .73rem; font-weight: 700; }
+    #mic[aria-pressed="true"] #mic-state::before {
+      content: "";
+      display: inline-block;
+      inline-size: .48rem;
+      aspect-ratio: 1;
+      background: #197356;
+      border-radius: 50%;
+      margin-inline-end: .22em;
+      vertical-align: .07em;
+    }
+    #undo { --glyph: url("./assets/icons/arrow-counter-clockwise.svg"); }
+    #new-game, .confirm { background: var(--yellow); color: var(--plum); }
+    .status { font-size: .92rem; }
+    .status p:not(:empty) { margin-block-start: .32rem; }
+    .status p:empty { display: none; }
+    #status { color: var(--text); font-weight: 800; }
+    #storage-note, #history-note { color: var(--warning); font-weight: 700; }
+    .history:focus { outline: none; }
+    .history:focus-visible h2 { outline: 3px solid var(--focus); outline-offset: 4px; }
+    .history-list, .recent { border-block-start: 1px solid var(--line); margin-block-start: 1.5rem; padding-block-start: .9rem; }
+    .empty { margin-block-start: .45rem; }
+    ol { margin-block: .55rem 0; padding-inline-start: 1.6rem; }
+    li { padding-block: .12rem; }
+    #past { list-style: none; padding: 0; }
+    #past > li + li { border-block-start: 1px solid var(--line); }
+    #past summary {
+      min-block-size: 44px;
+      padding-block: .65rem;
+      cursor: pointer;
+    }
+    #past summary strong { font-weight: 800; }
+    #past summary time { color: var(--muted); margin-inline-start: .5rem; }
+    .past-totals { margin: .1rem 0 .55rem; padding-inline-start: 1.25rem; }
+    .past-events { margin: 0 0 .8rem; padding-inline-start: 2rem; }
     dialog {
       inline-size: min(calc(100% - 2rem), 25rem);
-      padding: 1.25rem;
-      border: 1px solid var(--border);
-      border-radius: .9rem;
+      padding: 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 18px;
       background: var(--surface);
       color: var(--text);
     }
     dialog:modal { overscroll-behavior: contain; }
-    dialog::backdrop { background: #151015a8; overflow: hidden; overscroll-behavior: contain; }
-    dialog h1 { font-size: 1.375rem; }
-    dialog p { margin-block: .55rem 1.15rem; }
-    .confirm { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    dialog::backdrop { background: #190a21b8; overflow: hidden; overscroll-behavior: contain; }
+    dialog p { margin-block: .6rem 1.1rem; }
+    @media (min-width: 44rem) {
+      main { padding-block-start: 1.65rem; }
+      .card { min-block-size: 19.5rem; }
+      .table { grid-template-columns: 1fr .75fr; min-block-size: 9.4rem; padding-inline: 2.1rem; }
+      .past-strip { padding-inline: 1.05rem; }
+      #past-preview { font-size: .95rem; gap: .15rem .8rem; }
+    }
+    @media (max-width: 22rem) {
+      .toolbar button { padding-inline: .2rem; font-size: .9rem; }
+      .stack-readout { padding-inline-start: .5rem; }
+    }
+    @media (forced-colors: active) {
+      :root { --focus: Highlight; }
+      .card, .table, .pill { border-color: ButtonText; }
+      .card, .stack-playing-card { background-image: none; }
+      .tool-icon { background: ButtonText; forced-color-adjust: none; }
+      #mic[aria-pressed="true"] #mic-state::before { background: ButtonText; forced-color-adjust: none; }
+    }
     #effects {
       position: fixed;
       inset: 0;
@@ -157,11 +394,11 @@
       place-items: center;
       inline-size: min(34vw, 8.5rem);
       aspect-ratio: 5 / 7;
-      border: 3px solid #fffdf8;
+      border: 2px solid var(--bone);
       border-radius: .85rem;
-      background: #a31e27;
-      color: #fff;
-      box-shadow: 0 .5rem 1.5rem #18171552;
+      background: var(--art-color) var(--art) center / 100% 100% no-repeat;
+      color: var(--plum);
+      box-shadow: 0 .5rem 1.5rem var(--shadow);
       font-size: clamp(1.3rem, 8vw, 2.5rem);
       font-weight: 750;
       font-variant-numeric: tabular-nums lining-nums;
@@ -173,16 +410,25 @@
       overflow: hidden;
       white-space: nowrap;
     }
-    .fx-stack-number { text-align: center; }
+    .fx-stack-number {
+      align-self: end;
+      margin-block-end: .45em;
+      padding-inline: .35em;
+      border-radius: .35em;
+      background: var(--plum);
+      color: var(--bone);
+      text-align: center;
+      font-size: .85rem;
+    }
     .fx-roll-strip, .fx-roll-strip > span { display: block; }
     .card-totals, .stack-badge { position: relative; }
     .fx-draw-number {
       position: absolute;
       inset-inline-end: 0;
       inset-block-end: 0;
-      color: var(--muted);
-      font-size: .875rem;
-      font-variant-numeric: tabular-nums lining-nums;
+      inset-inline-start: 0;
+      text-align: center;
+      color: var(--plum);
       opacity: 0;
       pointer-events: none;
     }
@@ -192,59 +438,93 @@
       border-radius: 50%;
     }
     .fx-wheel {
-      background: conic-gradient(#a31e27 0 25%, #aa6909 0 50%, #22734d 0 75%, #2756a6 0);
+      background: conic-gradient(var(--fx-1) 0 25%, var(--fx-2) 0 50%, var(--fx-3) 0 75%, var(--fx-4) 0);
     }
     .fx-flyer {
       position: absolute;
       inset: -17px auto auto -12px;
       inline-size: 24px;
       block-size: 34px;
-      border: 2px solid #fffdf8;
+      border: 1px solid var(--bone);
       border-radius: .3rem;
-      background: #a31e27;
-      box-shadow: 0 .2rem .5rem #18171540;
+      background: var(--plum) var(--card-back) center / 100% 100% no-repeat;
+      box-shadow: 0 .2rem .5rem var(--shadow);
     }
     .fx-rim {
       position: absolute;
       inset: 0;
-      border: 2px solid var(--accent);
-      border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+      border: 2px solid var(--rim);
       border-radius: inherit;
-      box-shadow: inset 0 0 .7rem var(--soft);
+      box-shadow: inset 0 0 .55rem var(--rim);
       opacity: 0;
       pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stack-playing-card { background: var(--plum) var(--card-back) center / 100% 100% no-repeat; }
     }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <img src="./assets/icon.svg" width="40" height="40" alt="">
-      <h1><span>UNO</span> Tracker</h1>
+      <h1>Stack Up</h1>
+      <p id="game-number" class="pill">Game 1</p>
     </header>
-
-    <p class="instruction">Tap a player to add a win.</p>
     <div class="cards">
-      <button type="button" class="card" data-player="Aqib"><span>Aqib</span><span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span></button>
-      <button type="button" class="card" data-player="Ammad"><span>Ammad</span><span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span></button>
-      <button type="button" class="card" data-player="Tahir"><span>Tahir</span><span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span></button>
+      <button type="button" class="card" data-player="Aqib">
+        <span class="lead-tag pill" aria-hidden="true" hidden>LEADS</span>
+        <span>Aqib</span>
+        <span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span>
+      </button>
+      <button type="button" class="card" data-player="Ammad">
+        <span class="lead-tag pill" aria-hidden="true" hidden>LEADS</span>
+        <span>Ammad</span>
+        <span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span>
+      </button>
+      <button type="button" class="card" data-player="Tahir">
+        <span class="lead-tag pill" aria-hidden="true" hidden>LEADS</span>
+        <span>Tahir</span>
+        <span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span>
+      </button>
     </div>
     <div class="standing">
       <p id="leader" class="leader">Tie</p>
-      <p id="stack-badge" class="stack-badge" hidden></p>
+      <p class="instruction">Tap a player to add a win.</p>
     </div>
 
-    <div class="actions">
-      <button type="button" id="mic" aria-pressed="false" hidden>Mic<span id="mic-state" aria-hidden="true">Off</span></button>
-      <button type="button" id="undo">Undo</button>
+    <section class="table" aria-labelledby="stack-title">
+      <div class="stack-fan" id="stack-fan" aria-hidden="true"></div>
+      <div class="stack-readout">
+        <h2 class="stack-heading" id="stack-title">Live stack</h2>
+        <p id="stack-badge" class="stack-badge" hidden></p>
+        <p id="stack-hint" class="stack-hint">Say <q>plus two</q> or <q>plus four</q>.</p>
+      </div>
+    </section>
+
+    <a class="past-strip" href="#history" aria-labelledby="past-strip-label" aria-describedby="past-preview">
+      <strong id="past-strip-label">Past games</strong>
+      <span id="past-preview">No past games yet.</span>
+    </a>
+
+    <div class="actions toolbar">
+      <button type="button" id="mic" aria-pressed="false" hidden><span class="tool-icon" aria-hidden="true"></span>Mic <span id="mic-state" aria-hidden="true">Off</span></button>
+      <button type="button" id="undo"><span class="tool-icon" aria-hidden="true"></span>Undo</button>
       <button type="button" id="new-game">New game</button>
     </div>
-    <div class="status" aria-live="polite" aria-atomic="true">
-      <p id="storage-note"></p>
-      <p id="voice-note"></p>
-      <p id="status"></p>
-    </div>
 
+    <section class="history" id="history" aria-labelledby="past-title" tabindex="-1">
+      <div class="status" aria-live="polite" aria-atomic="true">
+        <p id="storage-note"></p>
+        <p id="voice-note"></p>
+        <p id="history-note"></p>
+        <p id="status"></p>
+      </div>
+      <div class="history-list">
+        <h2 id="past-title">Past games</h2>
+        <p id="past-empty" class="empty">No past games yet.</p>
+        <ol id="past" reversed hidden></ol>
+      </div>
+    </section>
     <section class="recent" aria-labelledby="recent-title">
       <h2 id="recent-title">Recent activity</h2>
       <p id="empty" class="empty">No wins or draws yet.</p>
@@ -255,8 +535,8 @@
   <div id="effects" aria-hidden="true"></div>
 
   <dialog id="reset" aria-labelledby="reset-title" aria-describedby="reset-description">
-    <h1 id="reset-title">Start a new game?</h1>
-    <p id="reset-description">This clears the stack and all recorded wins and draws.</p>
+    <h2 id="reset-title">Start a new game?</h2>
+    <p id="reset-description">This game moves to Past games. The active stack clears.</p>
     <form method="dialog" class="actions">
       <button value="cancel" autofocus>Cancel</button>
       <button value="confirm" class="confirm">Confirm</button>
@@ -270,79 +550,188 @@
   <script>
     "use strict";
 
-    const { players, load, save: saveEvents, update } = window.unoGame;
+    const { storageKey, players, load, save, reset, update, StaleWrite, BackupFailed } = window.unoGame;
     const cards = document.querySelectorAll(".card");
     const leader = document.getElementById("leader");
     const recent = document.getElementById("recent");
     const empty = document.getElementById("empty");
     const storageNote = document.getElementById("storage-note");
     const voiceNote = document.getElementById("voice-note");
+    const historyNote = document.getElementById("history-note");
     const status = document.getElementById("status");
     const mic = document.getElementById("mic");
     const micState = document.getElementById("mic-state");
     const dialog = document.getElementById("reset");
     const stackBadge = document.getElementById("stack-badge");
+    const stackFan = document.getElementById("stack-fan");
+    const stackHint = document.getElementById("stack-hint");
+    const past = document.getElementById("past");
+    const pastEmpty = document.getElementById("past-empty");
+    const pastPreview = document.getElementById("past-preview");
+    const gameNumber = document.getElementById("game-number");
     const playerCard = (player) => Array.from(cards).find((card) => card.dataset.player === player);
     const fx = window.unoFx.create(document.getElementById("effects"), playerCard);
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const SynthUtterance = window.SpeechSynthesisUtterance;
     const synthesis = window.speechSynthesis;
-    let game = { stack: 0, events: [] };
+    let game = { stack: 0, events: [], past: [] };
+    let stackCards = [];
     let stackTimer;
 
-    function loadScores() {
+    function loadScores({ initial = false, force = false } = {}) {
       try {
-        const { events, migrated, invalid } = load(localStorage);
-        game.events = events;
-        if (invalid) storageNote.textContent = "Saved scores are invalid. Starting at zero.";
-        if (migrated) save();
+        const record = load(localStorage, { backupInvalid: initial });
+        if (!initial && !force && record.raw === game.raw) return;
+        fx.clear();
+        game = { ...record, stack: game.stack };
+        storageNote.textContent = record.invalid ? "Saved scores are invalid. Starting at zero." : "";
+        if (initial && record.migrated) {
+          try {
+            game.raw = save(localStorage, game.events, game.past, game.raw);
+          } catch (error) {
+            if (error instanceof StaleWrite) {
+              handleStale();
+              return;
+            }
+            storageNote.textContent = "Not saved";
+          }
+        }
       } catch {
         storageNote.textContent = "Couldn’t read saved scores.";
       }
+      render(totals());
+      renderPast();
     }
 
-    function save() {
-      try {
-        saveEvents(localStorage, game.events);
-        storageNote.textContent = "";
-      } catch {
-        storageNote.textContent = "Not saved";
-      }
+    function handleStale() {
+      loadScores({ force: true });
+      status.textContent = "Scores changed in another window. Try again.";
     }
 
-    function totals() {
+    function totals(events = game.events) {
       const counts = Object.fromEntries(players.map((player) => [player, { wins: 0, drawn: 0 }]));
-      for (const event of game.events) {
+      for (const event of events) {
         if (event.type === "win") counts[event.player].wins += 1;
         else counts[event.player].drawn += event.n;
       }
       return counts;
     }
 
+    function winner(counts) {
+      const highest = Math.max(...players.map((player) => counts[player].wins));
+      const leaders = players.filter((player) => counts[player].wins === highest);
+      return leaders.length === 1 ? leaders[0] : null;
+    }
+
     function winText(count) {
-      return `${count} ${count === 1 ? "win" : "wins"}`;
+      return count + (count === 1 ? " win" : " wins");
+    }
+
+    function element(tag, text) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function eventItem({ type, player, n }) {
+      return element("li", type === "win" ? player + " won" : player + " drew " + n);
     }
 
     function render(counts) {
+      const leading = winner(counts);
       for (const card of cards) {
         const player = card.dataset.player;
         const { wins, drawn } = counts[player];
-        card.querySelector(".count").textContent = wins;
-        card.querySelector(".draw-count").textContent = `drew ${drawn}`;
-        card.setAttribute("aria-label", `${player}: ${winText(wins)}, drew ${drawn}. Add a win.`);
+        const count = card.querySelector(".count");
+        count.textContent = wins;
+        count.dataset.digits = Math.min(String(wins).length, 4);
+        card.querySelector(".draw-count").textContent = "drew " + drawn;
+        card.classList.toggle("is-leading", player === leading);
+        card.querySelector(".lead-tag").hidden = player !== leading;
+        card.setAttribute("aria-label", player + ": " + winText(wins) + ", drew " + drawn + ". Add a win.");
       }
-      const highest = Math.max(...players.map((player) => counts[player].wins));
-      const leaders = players.filter((player) => counts[player].wins === highest);
-      leader.textContent = leaders.length === 1 ? `${leaders[0]} leads` : "Tie";
-
-      recent.replaceChildren(...game.events.slice(-5).reverse().map(({ type, player, n }) => {
-        const item = document.createElement("li");
-        item.textContent = type === "win" ? `${player} won` : `${player} drew ${n}`;
-        return item;
-      }));
+      leader.textContent = leading ? leading + " leads" : "Tie";
+      recent.replaceChildren(...game.events.slice(-5).reverse().map(eventItem));
       recent.start = game.events.length;
       recent.hidden = game.events.length === 0;
       empty.hidden = game.events.length > 0;
+    }
+
+    function pastGame({ endedAt, events }, counts, result, number) {
+      const item = element("li");
+      const details = element("details");
+      const summary = element("summary");
+      const ended = new Date(endedAt);
+      const time = element("time", ended.toLocaleString());
+      time.dateTime = ended.toISOString();
+      summary.append(element("strong", "Game " + number + " · " + result), " ", time);
+
+      const tallies = element("ul");
+      tallies.className = "past-totals";
+      for (const player of players) {
+        const { wins, drawn } = counts[player];
+        tallies.append(element("li", player + ": " + winText(wins) + ", drew " + drawn));
+      }
+      const log = element("ol");
+      log.className = "past-events";
+      log.setAttribute("aria-label", "Game activity");
+      log.reversed = true;
+      log.start = events.length;
+      for (let i = events.length - 1; i >= 0; i -= 1) log.append(eventItem(events[i]));
+      details.append(summary, tallies, log);
+      item.append(details);
+      return item;
+    }
+
+    function renderPast() {
+      const archive = game.pastInvalid ? [] : game.past;
+      const count = archive.length;
+      gameNumber.textContent = game.pastInvalid ? "Current game" : "Game " + (count + 1);
+      historyNote.textContent = game.pastInvalid ? "Past games can’t be read. They are kept as they were." : "";
+      past.hidden = count === 0;
+      pastEmpty.hidden = count > 0 || !!game.pastInvalid;
+      past.start = count;
+      const items = document.createDocumentFragment();
+      const preview = [];
+      for (let i = count - 1; i >= 0; i -= 1) {
+        const counts = totals(archive[i].events);
+        const result = winner(counts) ?? "Tie";
+        items.append(pastGame(archive[i], counts, result, i + 1));
+        if (preview.length < 3) {
+          const entry = element("span", "G" + (i + 1) + " " + result);
+          preview.push(entry);
+        }
+      }
+      past.replaceChildren(items);
+      pastPreview.replaceChildren(...preview);
+      if (!count) pastPreview.textContent = game.pastInvalid ? "Unavailable" : "No past games yet.";
+    }
+
+    function renderStack() {
+      const total = game.stack;
+      stackBadge.hidden = total === 0;
+      if (total) {
+        const label = element("span", "Stack ");
+        label.className = "sr-only";
+        stackBadge.replaceChildren(label, "+" + total);
+        stackBadge.dataset.digits = Math.min(String(total).length, 4);
+      } else {
+        stackBadge.replaceChildren();
+      }
+      const hint = element("q", total ? "Tahir takes" : "plus two");
+      stackHint.replaceChildren("Say ", hint);
+      if (!total) stackHint.append(" or ", element("q", "plus four"));
+      stackHint.append(".");
+
+      stackFan.replaceChildren(...stackCards.map((amount, i) => {
+        const card = element("span");
+        const spread = i - (stackCards.length - 1) / 2;
+        card.className = "stack-playing-card";
+        card.dataset.kind = amount;
+        card.style.setProperty("--fan-x", (spread * 29) + "px");
+        card.style.setProperty("--fan-angle", (spread * 11) + "deg");
+        return card;
+      }));
     }
 
     function feedback(message) {
@@ -352,12 +741,25 @@
 
     function applyGameAction(action) {
       const previous = game;
+      const next = update(game, action, Date.now());
+      if (next.events !== previous.events) {
+        try {
+          next.raw = save(localStorage, next.events, game.past, game.raw, game.pastSource);
+          storageNote.textContent = "";
+        } catch (error) {
+          if (error instanceof StaleWrite) {
+            handleStale();
+            return null;
+          }
+          storageNote.textContent = "Not saved";
+        }
+      }
       if (!action.fx) fx.clear();
-      game = update(game, action, Date.now());
+      game = { ...game, ...next };
       if (game.stack !== previous.stack) {
         clearTimeout(stackTimer);
-        stackBadge.hidden = game.stack === 0;
-        stackBadge.textContent = game.stack ? `Stack +${game.stack}` : "";
+        stackCards = action.fx ? [...stackCards, action.fx].slice(-3) : [];
+        renderStack();
         if (game.stack) {
           stackTimer = setTimeout(() => {
             applyGameAction({ cmd: "clearstack" });
@@ -366,11 +768,27 @@
         }
       }
       const counts = totals();
-      if (game.events !== previous.events) {
-        save();
-        render(counts);
-      }
+      if (game.events !== previous.events) render(counts);
       return counts;
+    }
+
+    function startNewGame() {
+      try {
+        game = reset(localStorage, game, Date.now());
+      } catch (error) {
+        if (error instanceof StaleWrite) handleStale();
+        else if (error instanceof BackupFailed) status.textContent = "Couldn’t back up past games. New game not started.";
+        else status.textContent = "Couldn’t start a new game. Scores not saved.";
+        return;
+      }
+      clearTimeout(stackTimer);
+      stackCards = [];
+      fx.clear();
+      storageNote.textContent = "";
+      renderStack();
+      render(totals());
+      renderPast();
+      status.textContent = "New game started.";
     }
 
     function take(player) {
@@ -379,15 +797,17 @@
         status.textContent = "No stack to take";
         return;
       }
-      const fromRect = stackBadge.getBoundingClientRect();
+      const fromRect = stackFan.getBoundingClientRect();
       const prevDrew = totals()[player].drawn;
       const counts = applyGameAction({ cmd: "take", player });
+      if (!counts) return;
       status.textContent = `${player} draws ${n}!`;
       fx.take({ player, n, prevDrew, newDrew: counts[player].drawn, fromRect, toEl: playerCard(player) });
     }
 
     function addWin(player) {
       const counts = applyGameAction({ cmd: "win", player });
+      if (!counts) return;
       feedback(`${player}: ${winText(counts[player].wins)}`);
     }
 
@@ -395,6 +815,7 @@
       const hadStack = game.stack > 0;
       const last = game.events.at(-1);
       const counts = applyGameAction({ cmd: "undo" });
+      if (!counts) return;
       if (hadStack) {
         status.textContent = "Stack cleared";
         return;
@@ -420,7 +841,8 @@
         const prevTotal = game.stack;
         applyGameAction(result);
         status.textContent = `Stack +${game.stack}`;
-        fx.stack({ total: game.stack, prevTotal, amount: result.fx, kind: result.fx, player: result.player });
+        fx.stack({ total: game.stack, prevTotal, amount: result.fx, kind: result.fx, player: result.player,
+          atRect: stackFan.lastElementChild.getBoundingClientRect() });
       } else if (result?.cmd === "take") take(result.player);
       else if (result?.cmd === "clearstack") {
         if (game.stack) {
@@ -467,20 +889,19 @@
     document.getElementById("new-game").addEventListener("click", openReset);
     mic.addEventListener("click", () => voice.setEnabled(mic.getAttribute("aria-pressed") !== "true"));
     document.addEventListener("visibilitychange", voice.visibilityChanged);
+    window.addEventListener("storage", (event) => {
+      if (event.storageArea === localStorage && (event.key === storageKey || event.key === null)) loadScores();
+    });
     dialog.addEventListener("close", () => {
       const confirmed = dialog.returnValue === "confirm";
       dialog.returnValue = "";
-      if (confirmed) {
-        applyGameAction({ cmd: "new" });
-        status.textContent = "New game started.";
-      }
+      if (confirmed) startNewGame();
       voice.dialogChanged();
     });
 
     mic.hidden = !Recognition;
     if (!Recognition) voiceNote.textContent = "Voice recognition is unavailable. You can still tap to add wins.";
-    loadScores();
-    render(totals());
+    loadScores({ initial: true });
   </script>
 </body>
 </html>

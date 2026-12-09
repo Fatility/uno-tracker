@@ -1,8 +1,10 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# UNO Tracker
+# Stack Up
 
-Tap Aqib, Ammad, or Tahir to record the winner of a round. The scoreboard shows each player’s wins and total cards drawn. **Undo** clears an active stack first. With an empty stack, it removes the latest win or draw. **New game** clears the scoreboard and the active stack after you confirm.
+Stack Up keeps score for Aqib, Ammad and Tahir. Tap a player to record the winner of a round. The scoreboard shows each player’s wins and total cards drawn. **Undo** clears an active stack first. With an empty stack, it removes the latest win or draw. **New game** archives the current scores and clears the scoreboard and active stack after you confirm.
+
+Stack Up is not affiliated with Mattel or UNO.
 
 ## Voice
 
@@ -26,9 +28,13 @@ The stack clears when a win is recorded, after two minutes without a stack contr
 
 The mic remains on between phrases until you turn it off. It pauses while feedback is spoken, while the reset dialog is open, or while the page is hidden. If the browser lacks speech recognition, use the score buttons. If you blocked microphone access, allow it in your browser’s site settings and tap **Mic** again.
 
+## Past games
+
+The Past games strip shows the latest three results. Open it to see up to 50 finished games, each with the winner by total wins, all three tallies and the full event log. Tied games show **Tie**. An empty current game does not add a history entry.
+
 ## Local scores
 
-Wins and draws use the browser’s `uno.v2` local storage. If only a valid `uno.v1` record exists, the app copies its wins to `uno.v2` and keeps the original. If a stored record is invalid, the app warns you, attempts to back up the raw record under a timestamped `.bad.` key, and starts at zero. Subsequent loads reuse a backup of the same raw value. If a write fails, **Not saved** appears and changes remain available in the current page.
+Wins, draws and past games share the browser’s `uno.v2` local storage record, with `players`, `events` and `past`. Each past game contains `endedAt` and `events`. New game clears the table only after the archive and the empty current game save together. If only a valid `uno.v1` record exists, the app copies its wins to `uno.v2` and keeps the original. If a stored record is invalid, the app warns you, attempts to back up the raw record under a timestamped `.bad.` key, and starts at zero. Subsequent loads reuse a backup of the same raw value. If a score write fails, **Not saved** appears and the changes remain available in the current page. If an archive cannot be read, score changes preserve its original value, and New game needs a successful backup before replacing it. If another window changes scores first, Stack Up reloads those scores and asks you to repeat your action.
 
 ## Local development
 

@@ -29,6 +29,31 @@ const unoGame = (() => {
       (event.type === "draw" && Number.isSafeInteger(event.n) && event.n > 0));
   }
 
+  function pastSource(raw) {
+    // Read the final top-level "past" member without normalizing its JSON value.
+    const tokens = /"(?:[^"\\]|\\[\s\S])*"|[{}\[\],:]|[^\s{}\[\],:"]+/g;
+    let depth = 0;
+    let key;
+    let start;
+    let source;
+    for (const token of raw.matchAll(tokens)) {
+      const value = token[0];
+      if (depth === 1) {
+        if (value === "," || value === "}") {
+          if (start !== undefined) source = raw.slice(start, token.index).trim();
+          key = start = undefined;
+        } else if (key === undefined) {
+          key = JSON.parse(value);
+        } else if (value === ":" && key === "past" && start === undefined) {
+          start = token.index + 1;
+        }
+      }
+      if (value === "{" || value === "[") depth += 1;
+      if (value === "}" || value === "]") depth -= 1;
+    }
+    return source;
+  }
+
   function decode(raw, legacy) {
     let saved;
     try {
@@ -39,44 +64,78 @@ const unoGame = (() => {
     if (!Array.isArray(saved?.players) || saved.players.length !== players.length ||
         !players.every((player, i) => saved.players[i] === player)) return null;
     if (legacy && Array.isArray(saved.wins) && saved.wins.every(validEntry)) {
-      return saved.wins.map(({ player, at }) => ({ type: "win", player, at }));
+      return { events: saved.wins.map(({ player, at }) => ({ type: "win", player, at })), past: [] };
     }
-    if (!legacy && Array.isArray(saved.events) && saved.events.every(validEvent)) return saved.events;
-    return null;
+    if (legacy || !Array.isArray(saved.events) || !saved.events.every(validEvent)) return null;
+    const { events, past = [] } = saved;
+    const validPast = Array.isArray(past) && past.every((game) =>
+      Number.isSafeInteger(game?.endedAt) && game.endedAt >= 0 &&
+      Number.isFinite(new Date(game.endedAt).getTime()) &&
+      Array.isArray(game.events) && game.events.every(validEvent));
+    if (validPast) return { events, past };
+    return { events, past, pastInvalid: true, pastSource: pastSource(raw) };
   }
 
-  function load(storage) {
-    let key = storageKey;
-    let raw = storage.getItem(key);
-    if (raw === null) {
-      key = legacyKey;
-      raw = storage.getItem(key);
+  function backup(storage, key, raw) {
+    const prefix = key + ".bad.";
+    for (let i = 0; i < storage.length; i += 1) {
+      const backupKey = storage.key(i);
+      if (backupKey?.startsWith(prefix) && storage.getItem(backupKey) === raw) return;
     }
-    if (raw === null) return { events: [] };
-    const legacy = key === legacyKey;
-    const events = decode(raw, legacy);
-    if (events) return { events, migrated: legacy };
-    const invalid = { events: [], invalid: true };
-    try {
-      const prefix = key + ".bad.";
-      for (let i = 0; i < storage.length; i += 1) {
-        const backupKey = storage.key(i);
-        if (backupKey?.startsWith(prefix) && storage.getItem(backupKey) === raw) return invalid;
+    let timestamp = Date.now();
+    while (storage.getItem(prefix + timestamp) !== null) timestamp += 1;
+    storage.setItem(prefix + timestamp, raw);
+  }
+
+  function load(storage, { backupInvalid = true } = {}) {
+    const raw = storage.getItem(storageKey);
+    const legacy = raw === null;
+    const source = legacy ? storage.getItem(legacyKey) : raw;
+    if (source === null) return { events: [], past: [], raw };
+    const record = decode(source, legacy);
+    if (record) return { ...record, raw, migrated: legacy };
+    if (backupInvalid) {
+      try {
+        backup(storage, legacy ? legacyKey : storageKey, source);
+      } catch {
+        // The original remains available if storage is readable but writes are blocked.
       }
-      let timestamp = Date.now();
-      while (storage.getItem(prefix + timestamp) !== null) timestamp += 1;
-      storage.setItem(prefix + timestamp, raw);
-    } catch {
-      // Storage can be readable even when writes are blocked.
     }
-    return invalid;
+    return { events: [], past: [], raw, invalid: true };
   }
 
-  function save(storage, events) {
-    storage.setItem(storageKey, JSON.stringify({ players, events }));
+  class StaleWrite extends Error {}
+  class BackupFailed extends Error {}
+
+  function assertCurrent(storage, expectedRaw) {
+    if (storage.getItem(storageKey) !== expectedRaw) throw new StaleWrite();
   }
 
-  return { players, update, load, save };
+  function save(storage, events, past, expectedRaw, originalPast) {
+    const body = JSON.stringify({ players, events });
+    const raw = body.slice(0, -1) + ',"past":' + (originalPast ?? JSON.stringify(past)) + "}";
+    assertCurrent(storage, expectedRaw);
+    storage.setItem(storageKey, raw);
+    return raw;
+  }
+
+  function reset(storage, state, at) {
+    const { raw: expectedRaw, events, past, pastInvalid } = state;
+    const archive = pastInvalid ? [] : past;
+    const nextPast = events.length ? [...archive, { endedAt: at, events }].slice(-50) : archive;
+    if (pastInvalid) {
+      assertCurrent(storage, expectedRaw);
+      try {
+        backup(storage, storageKey, expectedRaw);
+      } catch {
+        throw new BackupFailed();
+      }
+    }
+    const raw = save(storage, [], nextPast, expectedRaw);
+    return { stack: 0, events: [], past: nextPast, raw };
+  }
+
+  return { storageKey, players, update, decode, load, save, reset, StaleWrite, BackupFailed };
 })();
 
 if (typeof window !== "undefined") window.unoGame = unoGame;

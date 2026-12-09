@@ -64,7 +64,7 @@ def attach_errors(page, errors):
 
 def load(page):
     assert page.goto(URL, wait_until="networkidle").ok
-    expect(page.get_by_role("heading", name="UNO Tracker")).to_be_visible()
+    expect(page.get_by_role("heading", name="Stack Up")).to_be_visible()
 
 
 def voice_alternatives(browser, errors):
@@ -148,16 +148,20 @@ def desktop(browser, errors):
     expect(cancel).to_be_focused()
     assert not page.evaluate("testSpeech.active")
     scores(page, (1, 2, 0))
+    original = page.evaluate("localStorage.getItem('uno.v2')")
     cancel.click()
     expect(dialog).not_to_be_visible()
     page.wait_for_function("Boolean(testSpeech.active)")
     scores(page, (1, 2, 0))
+    assert page.evaluate("localStorage.getItem('uno.v2')") == original
 
     new_game.click()
     expect(cancel).to_be_focused()
     page.keyboard.press("Escape")
     expect(dialog).not_to_be_visible()
     expect(new_game).to_be_focused()
+    page.wait_for_function("Boolean(testSpeech.active)")
+    assert page.evaluate("localStorage.getItem('uno.v2')") == original
     scores(page, (1, 2, 0))
 
     new_game.click()
@@ -191,7 +195,7 @@ def mobile(browser, errors):
     page.get_by_role("button", name="Cancel").tap()
     page.emulate_media(color_scheme="dark")
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(24, 23, 21)"
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(42, 16, 55)"
     page.set_viewport_size({"width": 320, "height": 780})
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     print("PASS 360px light/dark layout, 320px reflow, and 44px touch targets")
@@ -450,9 +454,9 @@ def geometry_and_fallbacks(browser, errors):
     page.locator("#mic").click()
     page.evaluate("""() => {
         document.body.style.minHeight = '1200px';
-        scrollTo(0, 90);
+        scrollTo(0, 220);
     }""")
-    page.wait_for_function("scrollY === 90")
+    page.wait_for_function("scrollY === 220")
     say(page, "+4")
     assert page.locator("canvas").evaluate(
         "canvas => canvas.width === 640 && canvas.height === 800 && canvas.getContext('2d').getTransform().a === 2"
@@ -460,7 +464,7 @@ def geometry_and_fallbacks(browser, errors):
     page.set_viewport_size({"width": 326, "height": 400})
     expect(page.locator("canvas")).to_have_attribute("width", "652")
     assert page.locator("canvas").evaluate("canvas => canvas.getContext('2d').getTransform().a === 2")
-    source = page.locator("#stack-badge").bounding_box()
+    source = page.locator("#stack-fan").bounding_box()
     say(page, "Aqib takes")
     assert page.locator(".fx-flyer").first.evaluate(r"""(node, source) => {
         const start = node.getAnimations()[0].effect.getKeyframes()[0].transform;
@@ -468,7 +472,7 @@ def geometry_and_fallbacks(browser, errors):
         return Math.abs(Number(pos[1]) - (source.x + source.width / 2)) < .1 &&
             Math.abs(Number(pos[2]) - (source.y + source.height / 2)) < .1;
     }""", source)
-    page.evaluate("scrollTo(0, 210)")
+    page.evaluate("scrollTo(0, 0)")
     clean(page, immediate=False, timeout=350)
     expect(page.locator('[data-player="Aqib"] .draw-count')).to_have_text("drew 4")
     say(page, "+4")
@@ -477,8 +481,8 @@ def geometry_and_fallbacks(browser, errors):
     expect(page.locator(".fx-draw-number")).to_have_count(0)
     expect(page.locator('[data-player="Aqib"] .fx-rim')).to_have_count(1)
     clean(page, immediate=False)
-    page.evaluate("scrollTo(0, 90)")
-    page.wait_for_function("scrollY === 90")
+    page.evaluate("scrollTo(0, 220)")
+    page.wait_for_function("scrollY === 220")
     page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
     say(page, "+2")
     say(page, "Aqib takes")
@@ -643,10 +647,13 @@ def migration(browser, errors):
     assert page.evaluate('JSON.parse(localStorage.getItem("uno.v2")).events') == [
         {"type": "win", "player": "Ammad", "at": 10},
     ]
-    page.get_by_role("button", name="Undo").click()
+    confirm_reset(page)
+    expect(page.locator("#past summary")).to_contain_text("Ammad")
     page.reload(wait_until="networkidle")
     scores(page, (0, 0, 0))
-    print("PASS v1 wins migrate to v2, and undo does not restore the legacy win on reload")
+    assert page.evaluate("JSON.parse(localStorage.getItem('uno.v2')).past[0].events[0].player") == "Ammad"
+    assert page.evaluate("localStorage.getItem('uno.v1') === legacyScores")
+    print("PASS v1 wins migrate to v2, archive on first reset and stay archived through reload")
     page.close()
 
 
@@ -676,7 +683,165 @@ def manifest(browser, errors):
     assert details["appleWidth"] == 192
     assert details["start"] == details["scope"] == URL
     assert details["manifest"]["display"] == "standalone"
+    assert details["manifest"]["id"] == "/uno-tracker/"
+    assert details["manifest"]["name"] == details["manifest"]["short_name"] == "Stack Up"
     print("PASS manifest start and scope resolution, PNG sizes, and Apple touch icon")
+    page.close()
+
+
+
+
+def confirm_reset(page):
+    page.locator("#new-game").click()
+    page.get_by_role("button", name="Confirm").click()
+
+
+def archive_and_failed_reset(browser, errors):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.clock.install()
+    page.add_init_script(FAKES)
+    attach_errors(page, errors)
+    load(page)
+    page.locator('[data-player="Aqib"]').click()
+    page.locator("#mic").click()
+    say(page, "plus four")
+    expect(page.locator("#stack-badge")).to_have_text("Stack +4")
+    raw = page.evaluate("localStorage.getItem('uno.v2')")
+    page.clock.fast_forward(65000)
+    page.evaluate("""() => {
+        window.realSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => { throw new Error("Storage full"); };
+    }""")
+    confirm_reset(page)
+    expect(page.locator("#status")).to_have_text("Couldn’t start a new game. Scores not saved.")
+    assert page.evaluate("localStorage.getItem('uno.v2')") == raw
+    scores(page, (1, 0, 0))
+    expect(page.locator("#stack-badge")).to_have_text("Stack +4")
+    page.clock.fast_forward(53000)
+    expect(page.locator("#stack-badge")).to_have_text("Stack +4")
+    page.clock.fast_forward(2500)
+    expect(page.locator("#stack-badge")).to_be_hidden()
+    expect(page.locator("#status")).to_have_text("Stack expired")
+    page.evaluate("Storage.prototype.setItem = window.realSetItem")
+    say(page, "plus two")
+    confirm_reset(page)
+    expect(page.locator("#status")).to_have_text("New game started.")
+    expect(page.locator("#stack-badge")).to_be_hidden()
+    expect(page.locator("#past > li")).to_have_count(1)
+    scores(page, (0, 0, 0))
+    page.locator('[data-player="Tahir"]').click()
+    page.clock.fast_forward(121000)
+    expect(page.locator("#status")).to_have_text("Tahir: 1 win")
+    page.locator("#undo").click()
+    scores(page, (0, 0, 0))
+    page.reload(wait_until="networkidle")
+    expect(page.locator("#past > li")).to_have_count(1)
+    expect(page.locator("#past summary")).to_contain_text("Game 1 · Aqib")
+    page.set_viewport_size({"width": 320, "height": 844})
+    page.get_by_role("link", name="Past games").click()
+    summary = page.locator("#past summary")
+    summary.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#past details")).to_have_attribute("open", "")
+    expect(page.locator(".past-events li")).to_have_text("Aqib won")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    page.locator("#mic").click()
+    say(page, "plus four")
+    confirm_reset(page)
+    expect(page.locator("#stack-badge")).to_be_hidden()
+    expect(page.locator("#past > li")).to_have_count(1)
+    print("PASS failed reset preserves scores and original stack expiry; retry archives once, Undo stays local, archive reflows at 320px")
+    print("PASS empty reset clears a pending stack without creating an archive")
+    page.close()
+
+
+def multiple_pages(browser, errors):
+    context = browser.new_context()
+    a, b = context.new_page(), context.new_page()
+    b.add_init_script("""window.addEventListener("storage", event => {
+        if (window.holdStorageEvent) event.stopImmediatePropagation();
+    }, true)""")
+    attach_errors(a, errors)
+    attach_errors(b, errors)
+    load(a)
+    load(b)
+    a.locator('[data-player="Aqib"]').click()
+    scores(b, (1, 0, 0))
+    b.evaluate("window.holdStorageEvent = true")
+    a.locator('[data-player="Ammad"]').click()
+    b.locator('[data-player="Tahir"]').click()
+    expect(b.locator("#status")).to_have_text("Scores changed in another window. Try again.")
+    scores(b, (1, 1, 0))
+    assert b.evaluate("JSON.parse(localStorage.getItem('uno.v2')).events.map(e => e.player)") == ["Aqib", "Ammad"]
+    b.evaluate("window.holdStorageEvent = false")
+    confirm_reset(a)
+    expect(b.locator("#past > li")).to_have_count(1)
+    expect(b.locator("#past summary")).to_contain_text("Game 1 · Tie")
+    scores(b, (0, 0, 0))
+    print("PASS two tabs synchronize active scores and past games; a missed storage event cannot overwrite newer scores")
+    context.close()
+
+
+def corrupt_past(browser, errors):
+    page = browser.new_page()
+    page.add_init_script("""if (!localStorage.getItem('uno.v2')) {
+        localStorage.setItem('uno.v2', '{"players":["Aqib","Ammad","Tahir"],"events":[{"type":"win","player":"Tahir","at":10}],"past":{ "bad": [1, 2] }}');
+    }""")
+    page.add_init_script(FAKES)
+    attach_errors(page, errors)
+    load(page)
+    scores(page, (0, 0, 1))
+    note = page.locator("#history-note")
+    expect(note).to_have_text("Past games can’t be read. They are kept as they were.")
+    expect(page.locator("#past")).to_be_hidden()
+    page.locator('[data-player="Aqib"]').click()
+    expect(note).to_be_visible()
+    raw = page.evaluate("localStorage.getItem('uno.v2')")
+    assert '"past":{ "bad": [1, 2] }' in raw
+    page.evaluate("""() => {
+        window.realSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+            if (key.startsWith("uno.v2.bad.")) throw new Error("Backup blocked");
+            return window.realSetItem.call(this, key, value);
+        };
+    }""")
+    confirm_reset(page)
+    expect(page.locator("#status")).to_have_text("Couldn’t back up past games. New game not started.")
+    scores(page, (1, 0, 1))
+    assert page.evaluate("localStorage.getItem('uno.v2')") == raw
+    page.evaluate("Storage.prototype.setItem = window.realSetItem")
+    confirm_reset(page)
+    expect(note).to_be_hidden()
+    expect(page.locator("#past li details")).to_have_count(1)
+    assert page.evaluate("""Object.keys(localStorage).filter(key => key.startsWith('uno.v2.bad.'))
+        .map(key => localStorage.getItem(key))""") == [raw]
+    print("PASS corrupt archive stays byte-identical across saves; blocked backup refuses reset and recovery keeps the original")
+    page.close()
+
+
+def large_history(browser, errors):
+    page = browser.new_page()
+    page.add_init_script("""{
+        const players = ["Aqib", "Ammad", "Tahir"];
+        const past = Array.from({length: 50}, (_, game) => ({
+            endedAt: 1700000000000 + game,
+            events: Array.from({length: 200}, (_, i) => ({
+                player: players[i % 3], type: i % 2 ? "win" : "draw", at: i, ...(i % 2 ? {} : {n: 4}),
+            })),
+        }));
+        localStorage.setItem("uno.v2", JSON.stringify({players, events: [], past}));
+        document.addEventListener("DOMContentLoaded", () => {
+            requestAnimationFrame(() => requestAnimationFrame(() => { window.historyPaint = performance.now(); }));
+        });
+    }""")
+    attach_errors(page, errors)
+    assert page.goto(URL, wait_until="domcontentloaded").ok
+    page.wait_for_function("Number.isFinite(window.historyPaint)")
+    ms, size = page.evaluate("[window.historyPaint, new TextEncoder().encode(localStorage.getItem('uno.v2')).length]")
+    assert page.locator("#past > li").count() == 50
+    assert page.locator(".past-events > li").count() == 10000
+    print(f"{'PASS' if ms < 200 else 'FAIL'} 50×200 event archive first render: {ms:.1f} ms from navigation, {size:,} UTF-8 bytes")
+    assert ms < 200, ms
     page.close()
 
 
@@ -697,6 +862,10 @@ if __name__ == "__main__":
         fallbacks(browser, errors)
         migration(browser, errors)
         manifest(browser, errors)
+        archive_and_failed_reset(browser, errors)
+        multiple_pages(browser, errors)
+        corrupt_past(browser, errors)
+        large_history(browser, errors)
         assert not errors, errors
         print("PASS no browser console errors")
         browser.close()
