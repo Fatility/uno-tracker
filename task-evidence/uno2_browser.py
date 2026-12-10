@@ -129,7 +129,8 @@ def subpath(browser):
             assert manifest["start_url"] == manifest["scope"] == "./"
             assert manifest_url == url + "manifest.json"
             assets = [
-                "assets/icon.svg", "assets/icons/microphone.svg",
+                "assets/icon.svg", "assets/cards/wheel.svg", "assets/cards/take.svg",
+                "assets/icons/microphone.svg",
                 "assets/icons/microphone-slash.svg", "assets/icons/arrow-counter-clockwise.svg",
                 "assets/fonts/bricolage-grotesque-latin.woff2",
                 *("assets/cards/" + name + ".webp" for name in
@@ -153,7 +154,7 @@ def subpath(browser):
         finally:
             server.shutdown()
             thread.join()
-    print("PASS subpath manifest name, identity, start URL and scope, both decoded PNGs, all eleven assets, and stack/take effects")
+    print("PASS subpath manifest name, identity, start URL and scope, both decoded PNGs, all thirteen assets, and stack/take effects")
 
 
 PERF_PROBE = """

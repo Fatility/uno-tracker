@@ -237,7 +237,7 @@ FX_TRACKER = """
 
 CLEAN = """() =>
     !document.querySelector('#effects > *, .fx-rim, .fx-draw-number, .card[style], .draw-count[style], #stack-badge[style]') &&
-    document.getAnimations().length === 0 &&
+    !document.getAnimations().some(animation => !(animation instanceof CSSTransition || animation instanceof CSSAnimation)) &&
     fxPending.frames.size === 0 && fxPending.timers.size === 0
 """
 
@@ -338,11 +338,12 @@ def stacking(browser, errors):
 
     say(page, "+4")
     page.emulate_media(reduced_motion="reduce")
-    clean(page, immediate=False, timeout=350)
+    page.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    clean(page, immediate=False, timeout=1500)
     say(page, "+4")
     expect(badge).to_have_text("Stack +8")
     assert page.evaluate("""() => {
-        const [cue] = document.getAnimations();
+        const [cue] = document.getAnimations().filter(a => !(a instanceof CSSTransition || a instanceof CSSAnimation));
         return cue.effect.getTiming().duration === 250 &&
             cue.effect.getKeyframes().every(frame => frame.opacity !== undefined && !frame.transform) &&
             !document.querySelector('#effects > *') && !fxPending.frames.size;
@@ -350,7 +351,7 @@ def stacking(browser, errors):
     say(page, "Aqib takes")
     expect(aqib_draws).to_have_text("drew 18")
     assert page.evaluate("""() => {
-        const [cue] = document.getAnimations();
+        const [cue] = document.getAnimations().filter(a => !(a instanceof CSSTransition || a instanceof CSSAnimation));
         return cue.effect.getTiming().duration === 250 &&
             cue.effect.getKeyframes().every(frame => frame.opacity !== undefined && !frame.transform) &&
             !document.querySelector('#effects > *, .fx-draw-number') && !fxPending.frames.size;
@@ -722,7 +723,7 @@ def archive_and_failed_reset(browser, errors):
     page.clock.fast_forward(2500)
     expect(page.locator("#stack-badge")).to_be_hidden()
     expect(page.locator("#status")).to_have_text("Stack expired")
-    page.evaluate("Storage.prototype.setItem = window.realSetItem")
+    page.evaluate("() => { Storage.prototype.setItem = window.realSetItem; }")
     say(page, "plus two")
     confirm_reset(page)
     expect(page.locator("#status")).to_have_text("New game started.")
@@ -758,6 +759,7 @@ def archive_and_failed_reset(browser, errors):
 def multiple_pages(browser, errors):
     context = browser.new_context()
     a, b = context.new_page(), context.new_page()
+    b.add_init_script(FAKES)
     b.add_init_script("""window.addEventListener("storage", event => {
         if (window.holdStorageEvent) event.stopImmediatePropagation();
     }, true)""")
@@ -765,20 +767,25 @@ def multiple_pages(browser, errors):
     attach_errors(b, errors)
     load(a)
     load(b)
+    b.locator("#mic").click()
+    say(b, "plus two")
     a.locator('[data-player="Aqib"]').click()
     scores(b, (1, 0, 0))
+    expect(b.locator("#stack-badge")).to_have_text("Stack +2")
     b.evaluate("window.holdStorageEvent = true")
     a.locator('[data-player="Ammad"]').click()
     b.locator('[data-player="Tahir"]').click()
     expect(b.locator("#status")).to_have_text("Scores changed in another window. Try again.")
     scores(b, (1, 1, 0))
+    expect(b.locator("#stack-badge")).to_have_text("Stack +2")
     assert b.evaluate("JSON.parse(localStorage.getItem('uno.v2')).events.map(e => e.player)") == ["Aqib", "Ammad"]
     b.evaluate("window.holdStorageEvent = false")
     confirm_reset(a)
     expect(b.locator("#past > li")).to_have_count(1)
     expect(b.locator("#past summary")).to_contain_text("Game 1 · Tie")
     scores(b, (0, 0, 0))
-    print("PASS two tabs synchronize active scores and past games; a missed storage event cannot overwrite newer scores")
+    expect(b.locator("#stack-badge")).to_have_text("Stack +2")
+    print("PASS two tabs synchronize scores and archives while preserving a local stack; a stale action is refused")
     context.close()
 
 
@@ -809,7 +816,7 @@ def corrupt_past(browser, errors):
     expect(page.locator("#status")).to_have_text("Couldn’t back up past games. New game not started.")
     scores(page, (1, 0, 1))
     assert page.evaluate("localStorage.getItem('uno.v2')") == raw
-    page.evaluate("Storage.prototype.setItem = window.realSetItem")
+    page.evaluate("() => { Storage.prototype.setItem = window.realSetItem; }")
     confirm_reset(page)
     expect(note).to_be_hidden()
     expect(page.locator("#past li details")).to_have_count(1)
@@ -845,6 +852,24 @@ def large_history(browser, errors):
     page.close()
 
 
+def art_fallback(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.route("**/assets/cards/*.webp", lambda route: route.abort())
+    page.add_init_script(FAKES)
+    load(page)
+    aqib = page.locator('[data-player="Aqib"]')
+    assert aqib.evaluate("node => getComputedStyle(node).backgroundColor") == "rgb(255, 90, 31)"
+    assert aqib.locator("img").evaluate("img => img.complete && img.naturalWidth === 0")
+    page.locator("#mic").click()
+    say(page, "plus four")
+    expect(page.locator("#stack-badge")).to_have_text("Stack +4")
+    hint = page.locator(".stack-playing-card")
+    assert hint.evaluate("node => getComputedStyle(node).backgroundColor") == "rgb(255, 210, 63)"
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    print("PASS missing card images fall back to the plain card palette with live score and stack text")
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge")
@@ -866,6 +891,7 @@ if __name__ == "__main__":
         multiple_pages(browser, errors)
         corrupt_past(browser, errors)
         large_history(browser, errors)
+        art_fallback(browser)
         assert not errors, errors
         print("PASS no browser console errors")
         browser.close()

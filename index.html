@@ -20,6 +20,10 @@
     *, *::before, *::after { box-sizing: border-box; }
     :root {
       color-scheme: light dark;
+      --z-base: 0;
+      --z-effects: 10;
+      --z-dialog: 20;
+      --micro-duration: 180ms;
       --bone: #f6f1e8;
       --plum: #2a1037;
       --table: #3d1c4e;
@@ -39,7 +43,7 @@
       --fx-3: #946100;
       --fx-4: #8152ce;
       --rim: var(--plum);
-      --shadow: #2a103740;
+      --shadow: #0004;
       --card-2: url("./assets/cards/plus2.webp");
       --card-4: url("./assets/cards/plus4.webp");
       --card-back: url("./assets/cards/back.webp");
@@ -57,7 +61,7 @@
         --fx-2: var(--mint);
         --fx-3: var(--yellow);
         --fx-4: var(--lilac);
-        --shadow: #14082173;
+        --shadow: #0007;
       }
     }
     html { scrollbar-color: var(--line) var(--page); }
@@ -122,15 +126,29 @@
       outline: 3px solid var(--focus);
       outline-offset: 3px;
     }
-    button:active, .past-strip:active { box-shadow: inset 0 0 0 2px currentColor; }
+    :where(button, .past-strip, summary) { cursor: pointer; touch-action: manipulation; }
+    button:active, .past-strip:active, #past summary:active { box-shadow: inset 0 0 0 2px currentColor; }
+    .card:active { border-color: var(--plum); filter: brightness(.92); }
+    #past summary:active { background-color: var(--surface); }
+    @media (prefers-reduced-motion: no-preference) {
+      :root:not(.fx-running) :where(button, .past-strip, summary) {
+        transition: border-color var(--micro-duration) ease-out, background-color var(--micro-duration) ease-out,
+          box-shadow var(--micro-duration) ease-out, filter var(--micro-duration) ease-out;
+      }
+      :root:not(.fx-running) #past details[open] .past-content {
+        animation: archive-in var(--micro-duration) ease-out;
+      }
+    }
+    @keyframes archive-in { from { opacity: .45; } to { opacity: 1; } }
     @media (hover: hover) {
-      button:hover, .past-strip:hover { box-shadow: inset 0 0 0 1px currentColor; }
-      .card:hover { box-shadow: 0 .45rem .85rem var(--shadow), inset 0 0 0 2px var(--plum); }
+      button:hover:not(:active), .past-strip:hover:not(:active) { box-shadow: inset 0 0 0 1px currentColor; }
+      .card:hover:not(:active) { border-color: var(--plum); }
+      #past summary:hover:not(:active) { background-color: var(--surface); }
     }
     .cards {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: clamp(.4rem, 2.2vw, 1.25rem);
+      gap: clamp(.5rem, 2.2vw, 1.25rem);
       padding-block-start: .75rem;
     }
     .card {
@@ -139,7 +157,7 @@
       grid-template-rows: auto minmax(0, 1fr);
       justify-items: center;
       color: var(--plum);
-      background: var(--card-color) var(--face) center / 100% 100% no-repeat;
+      background: var(--card-color);
       border: 5px solid var(--bone);
       border-radius: 18px;
       overflow: hidden;
@@ -150,9 +168,18 @@
       font-size: clamp(1.05rem, 5.5vw, 2rem);
       --rim: var(--plum);
     }
-    .card[data-player="Aqib"] { --card-color: var(--tangerine); --face: url("./assets/cards/face-tangerine.webp"); }
-    .card[data-player="Ammad"] { --card-color: var(--mint); --face: url("./assets/cards/face-mint.webp"); }
-    .card[data-player="Tahir"] { --card-color: var(--yellow); --face: url("./assets/cards/face-yellow.webp"); }
+    .card[data-player="Aqib"] { --card-color: var(--tangerine); }
+    .card[data-player="Ammad"] { --card-color: var(--mint); }
+    .card[data-player="Tahir"] { --card-color: var(--yellow); }
+    .player-face {
+      position: absolute;
+      inset: -6%;
+      inline-size: 112%;
+      block-size: 112%;
+      pointer-events: none;
+    }
+    .card > span { z-index: var(--z-base); }
+    .card:not(:focus-visible) { outline: 1px solid var(--line); }
     .card.is-leading { translate: 0 -12px; }
     .lead-tag {
       position: absolute;
@@ -222,11 +249,16 @@
       border: 2px solid var(--bone);
       border-radius: .5rem;
       color: var(--plum);
-      background: var(--art-color) var(--art) center / 100% 100% no-repeat;
-      box-shadow: 0 .3rem .65rem #17091a80;
+      background: var(--art-color);
+      box-shadow: 0 .3rem .65rem #0008;
       font-size: 1.125rem;
       font-weight: 800;
       transform: translateX(var(--fan-x, 0)) rotate(var(--fan-angle, 0deg));
+    }
+    .stack-art, .stack-art img {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
     }
     [data-kind="2"] { --art: var(--card-2); --art-color: var(--bone); }
     [data-kind="4"] { --art: var(--card-4); --art-color: var(--yellow); }
@@ -285,7 +317,7 @@
       gap: .1rem .35rem;
     }
     #past-preview span { white-space: nowrap; }
-    .actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
     .toolbar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
@@ -299,8 +331,8 @@
     }
     .tool-icon {
       display: inline-block;
-      inline-size: 1.2em;
-      block-size: 1.2em;
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
       flex: none;
       background: currentColor;
       mask: var(--glyph) center / contain no-repeat;
@@ -336,6 +368,7 @@
     ol { margin-block: .55rem 0; padding-inline-start: 1.6rem; }
     li { padding-block: .12rem; }
     #past { list-style: none; padding: 0; }
+    #past > li { padding-block: .25rem; }
     #past > li + li { border-block-start: 1px solid var(--line); }
     #past summary {
       min-block-size: 44px;
@@ -347,6 +380,7 @@
     .past-totals { margin: .1rem 0 .55rem; padding-inline-start: 1.25rem; }
     .past-events { margin: 0 0 .8rem; padding-inline-start: 2rem; }
     dialog {
+      z-index: var(--z-dialog);
       inline-size: min(calc(100% - 2rem), 25rem);
       padding: 1.2rem;
       border: 1px solid var(--line);
@@ -371,14 +405,14 @@
     @media (forced-colors: active) {
       :root { --focus: Highlight; }
       .card, .table, .pill { border-color: ButtonText; }
-      .card, .stack-playing-card { background-image: none; }
+      .player-face, .stack-art { display: none; }
       .tool-icon { background: ButtonText; forced-color-adjust: none; }
       #mic[aria-pressed="true"] #mic-state::before { background: ButtonText; forced-color-adjust: none; }
     }
     #effects {
       position: fixed;
       inset: 0;
-      z-index: 2;
+      z-index: var(--z-effects);
       overflow: clip;
       pointer-events: none;
     }
@@ -439,6 +473,7 @@
     }
     .fx-wheel {
       background: conic-gradient(var(--fx-1) 0 25%, var(--fx-2) 0 50%, var(--fx-3) 0 75%, var(--fx-4) 0);
+      mask: url("./assets/cards/wheel.svg") center / contain no-repeat;
     }
     .fx-flyer {
       position: absolute;
@@ -455,12 +490,20 @@
       inset: 0;
       border: 2px solid var(--rim);
       border-radius: inherit;
-      box-shadow: inset 0 0 .55rem var(--rim);
       opacity: 0;
       pointer-events: none;
     }
+    .fx-take-mark::after {
+      content: "";
+      position: absolute;
+      inset: .55rem .45rem auto auto;
+      inline-size: 1.7rem;
+      aspect-ratio: 1;
+      background: var(--rim);
+      mask: url("./assets/cards/take.svg") center / contain no-repeat;
+    }
     @media (prefers-reduced-motion: reduce) {
-      .stack-playing-card { background: var(--plum) var(--card-back) center / 100% 100% no-repeat; }
+      .stack-playing-card { background: var(--plum); }
     }
   </style>
 </head>
@@ -472,16 +515,19 @@
     </header>
     <div class="cards">
       <button type="button" class="card" data-player="Aqib">
+        <img class="player-face" src="./assets/cards/face-tangerine.webp" width="255" height="357" alt="">
         <span class="lead-tag pill" aria-hidden="true" hidden>LEADS</span>
         <span>Aqib</span>
         <span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span>
       </button>
       <button type="button" class="card" data-player="Ammad">
+        <img class="player-face" src="./assets/cards/face-mint.webp" width="255" height="357" alt="">
         <span class="lead-tag pill" aria-hidden="true" hidden>LEADS</span>
         <span>Ammad</span>
         <span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span>
       </button>
       <button type="button" class="card" data-player="Tahir">
+        <img class="player-face" src="./assets/cards/face-yellow.webp" width="255" height="357" alt="">
         <span class="lead-tag pill" aria-hidden="true" hidden>LEADS</span>
         <span>Tahir</span>
         <span class="card-totals"><span class="count">0</span><span class="draw-count">drew 0</span></span>
@@ -678,7 +724,10 @@
       log.reversed = true;
       log.start = events.length;
       for (let i = events.length - 1; i >= 0; i -= 1) log.append(eventItem(events[i]));
-      details.append(summary, tallies, log);
+      const content = element("div");
+      content.className = "past-content";
+      content.append(tallies, log);
+      details.append(summary, content);
       item.append(details);
       return item;
     }
@@ -728,6 +777,18 @@
         const spread = i - (stackCards.length - 1) / 2;
         card.className = "stack-playing-card";
         card.dataset.kind = amount;
+        const art = element("picture");
+        art.className = "stack-art";
+        const reduced = element("source");
+        reduced.media = "(prefers-reduced-motion: reduce)";
+        reduced.srcset = "./assets/cards/back.webp";
+        const image = element("img");
+        image.alt = "";
+        image.width = 200;
+        image.height = 280;
+        image.src = "./assets/cards/plus" + amount + ".webp";
+        art.append(reduced, image);
+        card.append(art);
         card.style.setProperty("--fan-x", (spread * 29) + "px");
         card.style.setProperty("--fan-angle", (spread * 11) + "deg");
         return card;

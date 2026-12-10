@@ -30,6 +30,7 @@ const unoFx = (() => {
       const run = active;
       active = undefined;
       if (!run) return;
+      document.documentElement.classList.remove("fx-running");
       cancelAnimationFrame(run.frame);
       for (const timer of run.timers) clearTimeout(timer);
       for (const animation of run.animations) animation.cancel();
@@ -43,8 +44,10 @@ const unoFx = (() => {
       const style = getComputedStyle(document.documentElement);
       const colors = [1, 2, 3, 4].map((index) => style.getPropertyValue("--fx-" + index).trim());
       active = {
-        colors, id: ++nextId, animations: [], nodes: [], timers: new Set(), frame: 0, flying: false,
+        colors, reduced: !!motion?.matches, id: ++nextId,
+        animations: [], nodes: [], timers: new Set(), frame: 0, flying: false,
       };
+      document.documentElement.classList.add("fx-running");
       return active;
     }
 
@@ -124,8 +127,8 @@ const unoFx = (() => {
       ], { duration: 260, delay });
     }
 
-    function mark(run, card, delay, duration) {
-      const rim = node(run, card, "fx-rim");
+    function mark(run, card, delay, duration, className = "fx-rim") {
+      const rim = node(run, card, className);
       return opacityCue(run, rim, delay, duration);
     }
 
@@ -197,7 +200,7 @@ const unoFx = (() => {
       const run = start();
       if (!run) return;
       const namedCard = player && playerCard(player);
-      if (motion?.matches) {
+      if (run.reduced) {
         const cue = mark(run, document.getElementById("stack-badge"), 0, 250);
         if (namedCard) mark(run, namedCard, 0, 250);
         end(run, cue);
@@ -208,8 +211,6 @@ const unoFx = (() => {
       const stage = node(run, effects, "fx-stack");
       const at = endpoint(atRect, effects.getBoundingClientRect());
       if (at) {
-        stage.style.gridTemplateColumns = "100%";
-        stage.style.gridTemplateRows = "100%";
         stage.style.translate = (at.x - effects.clientWidth / 2) + "px " +
           (at.y - effects.clientHeight / 2) + "px";
       }
@@ -283,8 +284,8 @@ const unoFx = (() => {
       if (!target) return;
       const run = start();
       if (!run) return;
-      if (motion?.matches) {
-        end(run, mark(run, target, 0, 250));
+      if (run.reduced) {
+        end(run, mark(run, target, 0, 250, "fx-rim fx-take-mark"));
         return;
       }
 
@@ -292,14 +293,14 @@ const unoFx = (() => {
       const from = endpoint(fromRect, origin);
       const to = endpoint(target.getBoundingClientRect(), origin);
       if (!from || !to) {
-        end(run, mark(run, target, 0, 500));
+        end(run, mark(run, target, 0, 500, "fx-rim fx-take-mark"));
         return;
       }
 
       const impact = fly(run, from, to, n);
       run.flying = true;
       later(run, impact, () => { run.flying = false; });
-      const rim = mark(run, target, impact, 550);
+      const rim = mark(run, target, impact, 550, "fx-rim fx-take-mark");
       shake(run, target, shakeAmplitude(n), impact);
 
       const real = target.querySelector(".draw-count");
@@ -322,8 +323,12 @@ const unoFx = (() => {
     window.visualViewport?.addEventListener("resize", geometryChanged);
     window.visualViewport?.addEventListener("scroll", () => { if (active?.flying) clear(); });
     document.addEventListener("visibilitychange", () => { if (document.hidden) clear(); });
-    if (motion?.addEventListener) motion.addEventListener("change", clear);
-    else motion?.addListener?.(clear);
+    function motionChanged(event) {
+      if (active && active.reduced !== event.matches) clear();
+    }
+
+    if (motion?.addEventListener) motion.addEventListener("change", motionChanged);
+    else motion?.addListener?.(motionChanged);
 
     if (testing) {
       window.unoFxTest = {
