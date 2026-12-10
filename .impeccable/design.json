@@ -313,7 +313,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Past-games preview and mic state."
+        "purpose": "Past-days preview and mic state."
       }
     },
     "themes": {
@@ -458,8 +458,8 @@
       "name": "Pill",
       "kind": "chip",
       "refersTo": "pill",
-      "description": "Bone pill with plum ink for the game counter.",
-      "html": "<span class=\"ds-pill\">Game 14</span>",
+      "description": "Bone pill with plum ink for the LEADS tag.",
+      "html": "<span class=\"ds-pill\">LEADS</span>",
       "css": ".ds-pill{--bone:#f6f1e8;--plum:#2a1037;--table:#3d1c4e;--tangerine:#ff5a1f;--mint:#2ee6a8;--yellow:#ffd23f;--surface:#ede3e9;--text:var(--plum);--muted:#624b69;--line:#806687;--focus:#651a84;--shadow:#0004;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;display:inline-block;padding:.3rem .55rem;border:1px solid var(--line);border-radius:.55rem;background:var(--bone);color:var(--plum);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}"
     },
     {
@@ -531,7 +531,7 @@
       },
       {
         "name": "The Counted Numbers Rule",
-        "body": "Every figure that counts (win numerals, drawn counts, the stack total and game number) uses tabular, lining figures so that roll-up effects and changing values never shift sideways.",
+        "body": "Every figure that counts (win numerals, drawn counts, the stack total and Past days counts) uses tabular, lining figures so that roll-up effects and changing values never shift sideways.",
         "section": "typography"
       },
       {
