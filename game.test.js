@@ -161,13 +161,21 @@ test("reset keeps the 30 most recent distinct days in date order", () => {
   const previous = Array.from({ length: 30 }, (_, i) => summary(i + 1, 0, 2)).reverse();
   const storage = storageWith("uno.v2", v2([winAt("Tahir", localDate(31))], previous));
   const result = reset(storage, load(storage));
+  const retained = [...previous].reverse().slice(1);
   assert.equal(result.past.length, 30);
-  assert.deepEqual(result.past, [...previous.reverse().slice(1), summary(31, 0, 0, 1)]);
-  assert.deepEqual(decode(v2([], [summary(31), ...previous])).past,
-    [...previous.slice(1), summary(31)]);
+  assert.deepEqual(result.past, [...retained, summary(31, 0, 0, 1)]);
+  assert.deepEqual(decode(v2([], [summary(31), ...previous])).past, [...retained, summary(31)]);
 });
 
-test("branch-local games migrate by win time and retain the active game", () => {
+test("reset drops a win dated before the 30 kept days", () => {
+  const past = Array.from({ length: 30 }, (_, i) => summary(i + 2, 0, 1));
+  const storage = storageWith("uno.v2", v2([winAt("Tahir", localDate(1))], past));
+  const result = reset(storage, load(storage));
+  assert.deepEqual(result.past, past);
+  assert.deepEqual(JSON.parse(storage.getItem("uno.v2")), { players, events: [], past });
+});
+
+test("branch-local games are backed up once before the first load converts them", (t) => {
   const first = localDate(8, 23, 58);
   const second = localDate(9, 0, 2);
   const games = [
@@ -177,12 +185,32 @@ test("branch-local games migrate by win time and retain the active game", () => 
   ];
   const raw = v2(currentEvents, games);
   const storage = storageWith("uno.v2", raw);
-  const migrated = load(storage);
+  t.mock.method(Date, "now", () => 1000);
+  const write = t.mock.method(storage, "setItem");
   const past = [summary(8, 2, 0, 1), summary(9, 0, 1)];
-  assert.deepEqual(migrated, { events: currentEvents, past, migrated: true, raw });
-  assert.equal(storage.getItem("uno.v2"), raw);
-  const saved = save(storage, migrated.events, migrated.past, migrated.raw);
+  const saved = v2(currentEvents, past);
   assert.deepEqual(load(storage), { events: currentEvents, past, raw: saved, migrated: false });
+  assert.deepEqual(write.mock.calls.map((call) => call.arguments), [
+    ["uno.v2.bad.1000", raw],
+    ["uno.v2", saved],
+  ]);
+  assert.equal(storage.getItem("uno.v2.bad.1000"), raw);
+  assert.deepEqual(load(storage), { events: currentEvents, past, raw: saved, migrated: false });
+  assert.equal(write.mock.callCount(), 2);
+});
+
+test("blocked backups leave legacy history byte-for-byte intact and use the invalid-history path", (t) => {
+  const games = [{ endedAt: localDate(9), events: [winAt("Tahir", localDate(8))] }];
+  const raw = v2(currentEvents, games);
+  const storage = storageWith("uno.v2", raw);
+  const write = t.mock.method(storage, "setItem", () => { throw new Error("Backup blocked"); });
+  const blocked = load(storage);
+  assert.equal(blocked.pastInvalid, true);
+  assert.equal(blocked.pastSource, JSON.stringify(games));
+  assert.deepEqual(blocked.events, currentEvents);
+  assert.equal(storage.getItem("uno.v2"), raw);
+  assert.equal(write.mock.callCount(), 1);
+  assert.match(write.mock.calls[0].arguments[0], /^uno\.v2\.bad\./);
 });
 
 test("an empty reset saves explicit empty scores over a retained v1 record", () => {
@@ -259,6 +287,19 @@ test("reset refuses an invalid archive while backup is blocked and recovers once
   const backups = [...storage.values.keys()].filter((key) => key.startsWith("uno.v2.bad."));
   assert.equal(backups.length, 1);
   assert.equal(storage.getItem(backups[0]), raw);
+});
+
+test("reset with malformed history and no wins saves an empty archive after a backup", (t) => {
+  const raw = v2([drawAt("Aqib", localDate(8))], { invalid: true });
+  const storage = storageWith("uno.v2", raw);
+  t.mock.method(Date, "now", () => 1000);
+  const write = t.mock.method(storage, "setItem");
+  const result = reset(storage, load(storage));
+  assert.deepEqual(result, { stack: 0, events: [], past: [], raw: v2([], []) });
+  assert.deepEqual(write.mock.calls.map((call) => call.arguments), [
+    ["uno.v2.bad.1000", raw],
+    ["uno.v2", v2([], [])],
+  ]);
 });
 
 test("a stale score or reset cannot overwrite another window or back up the wrong record", (t) => {

@@ -21,7 +21,7 @@ The desktop and mobile finish captures are in [the Impeccable review folder](../
 
 - The approved raster update replaces SVG card faces with six OpenAI ImageGen WebPs. The +2, +4 and back retain the generated rounded alpha. The player-face retries were uneven or transparent inside, so the final flat faces were generated against opaque gray and then cropped, resized and given an antialiased corner mask in ImageMagick. Labels and scores remain live text. The wild wheel and take mark remain original SVG effect shapes.
 - Impeccable’s embed command wrote WebP prompt sidecars. The same exact prompts were also written into each WebP’s XMP metadata. [Card evidence](card-assets.txt) records all six files, sizes, alpha checks and a clean provenance scan. All cards were inspected on gray, bone and plum backgrounds.
-- Amendment A replaces numbered games with 30 daily win summaries in `uno.v2`. Reset adds wins by each event’s local date, including on both sides of midnight. Draw-only and empty games add no history. Existing branch-local per-game archives are converted on load.
+- Amendment A replaces numbered games with 30 daily win summaries in `uno.v2`. Reset adds wins by each event’s local date, including on both sides of midnight. Draw-only and empty games add no history. Existing branch-local per-game archives are converted on first load after the original raw record is backed up. A blocked backup keeps the original record and shows the history warning.
 - Native dialog, lists, keyboard focus, live status, 44 px targets, color contrast and reduced motion follow the applicable GoogleChrome Modern Web Guidance guides `html`, `dialog`, `accessibility` and `motion`. The separate UI/UX Pro Max checks are in [uiux-checklist.txt](uiux-checklist.txt). The approved Our Own Deck direction supplied the palette and typography.
 - The single requested Impeccable detector run reported a colored box-shadow glow. [detect.json](detect.json) preserves the detector’s output. The follow-up changed the elevation shadows to neutral black and removed the blurred effect rim, keeping the solid border. Final screenshots and browser verification use those edits.
 
@@ -31,6 +31,13 @@ The desktop and mobile finish captures are in [the Impeccable review folder](../
 - Standard and reduced motion show the same +2 and +4 faces. Reduced motion retains the 250 ms opacity cue. Take flyers still use the card back.
 - The mic state and Past days preview render at 14 px on mobile, with a 16 px, weight 800 Live stack label and 16 px body copy. Only the raised leader card reserves extra room for its tag, and all three cards remain the same height.
 - The [Edge review log](review-run.txt) checks that every corner index is exposed with two, three and five cards at 320, 390 and 1440 px, under both motion preferences. It also checks the mobile label sizes, equal card heights and keyboard navigation to Past days. [Card evidence](card-assets.txt) records the updated WebPs and a clean Impeccable prompt scan.
+
+## Code review, round 2
+
+- Past days places every outcome on its own line, including ties. The date strip retains spaces around its separators, and the history live region only updates when its message changes.
+- An archive range error leaves the saved scores available and reports that in the reset status. A failed storage write retains the separate save-error message.
+- The regression checks cover first-load backup ordering, a blocked migration, the newest-three date strip, a sole leader with two players tied for second, draw-only reset recovery with malformed history, and a win older than the 30-day archive cut-off.
+- The [New game dialog](screens/05-dialog-open-after.png), [Past days list](screens/06-past-days-after.png), subpath smoke and accessibility evidence were refreshed for the final review.
 
 ## Verification
 

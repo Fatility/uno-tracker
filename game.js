@@ -147,13 +147,26 @@ const unoGame = (() => {
     storage.setItem(prefix + timestamp, raw);
   }
 
-  function load(storage, { backupInvalid = true } = {}) {
+  function load(storage, { backupInvalid = true, migratePast = true } = {}) {
     const raw = storage.getItem(storageKey);
     const legacy = raw === null;
     const source = legacy ? storage.getItem(legacyKey) : raw;
     if (source === null) return { events: [], past: [], raw };
     const record = decode(source, legacy);
-    if (record) return { ...record, raw, migrated: legacy || record.migrated === true };
+    if (record?.migrated) {
+      if (migratePast) {
+        try {
+          assertCurrent(storage, raw);
+          backup(storage, storageKey, raw);
+          const converted = save(storage, record.events, record.past, raw);
+          return { events: record.events, past: record.past, raw: converted, migrated: false };
+        } catch (error) {
+          if (error instanceof StaleWrite) throw error;
+        }
+      }
+      return { events: record.events, past: [], pastInvalid: true, pastSource: pastSource(raw), raw, migrated: false };
+    }
+    if (record) return { ...record, raw, migrated: legacy };
     if (backupInvalid) {
       try {
         backup(storage, legacy ? legacyKey : storageKey, source);

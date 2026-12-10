@@ -34,6 +34,8 @@ PASS two tabs synchronize scores and archives while preserving a local stack; a 
 PASS a storage event reports dropped unsaved scores and keeps feedback for an already undone change
 PASS corrupt archive stays byte-identical across saves; blocked backup refuses reset and recovery keeps the original
 PASS legacy per-game history migrates on load; reset adds wins by local midnight and renders ranked Past days
-PASS 50×200 legacy events (543,557 bytes) migrated to 30 daily summaries in 100.7ms
+PASS the strip shows the three newest of four dates; a single leader stands out through a tie for second
+PASS an archive range error reports that scores are still saved and preserves the record
+PASS 50×200 legacy events (543,557 bytes) migrated to 30 daily summaries in 104.5ms
 PASS missing card images fall back to the plain card palette with live score and stack text
 PASS no browser console errors

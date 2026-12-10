@@ -368,11 +368,8 @@
     #past > li { padding-block: .65rem; }
     #past > li + li { border-block-start: 1px solid var(--line); }
     .past-day {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: .1rem 1rem;
+      display: grid;
+      gap: .1rem;
     }
     .past-day-line > span { white-space: nowrap; }
     .past-day time, .past-day strong { font-weight: 800; }
@@ -564,7 +561,7 @@
       <div class="history-list">
         <h2 id="past-title">Past days</h2>
         <p id="past-empty" class="empty">No past days yet.</p>
-        <ol id="past" role="list" reversed hidden></ol>
+        <ol id="past" role="list" hidden></ol>
       </div>
     </section>
     <section class="recent" aria-labelledby="recent-title">
@@ -625,7 +622,7 @@
     function loadScores({ initial = false, force = false } = {}) {
       let droppedUnsaved = false;
       try {
-        const record = load(localStorage, { backupInvalid: initial });
+        const record = load(localStorage, { backupInvalid: initial, migratePast: initial });
         if (!initial && !force && record.raw === game.raw) return;
         fx.clear();
         droppedUnsaved = game.events.length !== savedEvents.length ||
@@ -644,7 +641,11 @@
             storageNote.textContent = "Not saved";
           }
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof StaleWrite) {
+          handleStale();
+          return;
+        }
         storageNote.textContent = "Couldn’t read saved scores.";
       }
       render(totals());
@@ -739,14 +740,14 @@
 
     function renderPast() {
       const days = game.pastInvalid ? [] : [...game.past].reverse();
-      historyNote.textContent = game.pastInvalid ? "Past days can’t be read. They are kept as they were." : "";
+      const note = game.pastInvalid ? "Past days can’t be read. They are kept as they were." : "";
+      if (historyNote.textContent !== note) historyNote.textContent = note;
       past.hidden = days.length === 0;
       pastEmpty.hidden = days.length > 0 || !!game.pastInvalid;
-      past.start = days.length;
       past.replaceChildren(...days.map(pastDay));
       pastPreview.replaceChildren(...days.slice(0, 3).map(({ day }, i) => {
         const entry = element("span");
-        entry.append(i ? "· " : "", dayTime(day, shortDayFormat));
+        entry.append(i ? " · " : "", dayTime(day, shortDayFormat));
         return entry;
       }));
       if (days.length === 0) pastPreview.textContent = game.pastInvalid ? "Unavailable" : "No past days yet.";
@@ -835,6 +836,7 @@
       } catch (error) {
         if (error instanceof StaleWrite) handleStale();
         else if (error instanceof BackupFailed) status.textContent = "Couldn’t back up past days. New game not started.";
+        else if (error instanceof RangeError) status.textContent = "Couldn’t start a new game. Scores are still saved.";
         else status.textContent = "Couldn’t start a new game. Scores not saved.";
         return;
       }

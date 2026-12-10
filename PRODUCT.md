@@ -16,7 +16,7 @@ Three friends — Aqib, Ammad and Tahir — playing a colour-and-number shedding
 
 ## Product Purpose
 
-Stack Up keeps score so nobody has to. It records who won each round, tracks the +2/+4 draw stack as it builds, records who had to take it, and keeps past games so the group can look back at who won what. Success: during play nobody picks up the phone, and after play the standings and history are there.
+Stack Up keeps score so nobody has to. It records who won each round, tracks the +2/+4 draw stack as it builds, records who had to take it, and keeps daily win totals so the group can look back at who won each day. Success: during play nobody picks up the phone, and after play the standings and history are there.
 
 ## Positioning
 
@@ -33,7 +33,7 @@ A scorekeeper built around the stack: the running +2/+4 total is the game's tens
 
 - Three fixed players: Aqib, Ammad, Tahir.
 - Local storage only (`uno.v2`, with `uno.v1` migration and `.bad.` backups). No accounts, no server.
-- Past games: finished games are kept after New game is confirmed (UNO-4).
+- Past days shows one line of win totals per day for the 30 most recent days with archived wins (UNO-4).
 - All current behaviour (voice, stacking, take, undo, stack expiry, reset dialog) must keep working.
 - Internal identifiers keep the `uno` prefix; they are not user-facing.
 

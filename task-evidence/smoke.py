@@ -889,6 +889,57 @@ def past_day_migration(browser, errors):
     page.close()
 
 
+def past_days_strip_and_ranking(browser, errors):
+    page = browser.new_page(viewport={"width": 320, "height": 844})
+    page.add_init_script("""{
+        const players = ["Aqib", "Ammad", "Tahir"];
+        const past = [
+            { day: "2026-12-06", wins: { Aqib: 2, Ammad: 3, Tahir: 1 } },
+            { day: "2026-12-08", wins: { Aqib: 2, Ammad: 4, Tahir: 2 } },
+            { day: "2026-12-05", wins: { Aqib: 1, Ammad: 0, Tahir: 2 } },
+            { day: "2026-12-07", wins: { Aqib: 4, Ammad: 4, Tahir: 1 } },
+        ];
+        localStorage.setItem("uno.v2", JSON.stringify({ players, events: [], past }));
+    }""")
+    attach_errors(page, errors)
+    load(page)
+    preview = page.locator("#past-preview")
+    expect(preview.locator("time")).to_have_text(["8 Dec", "7 Dec", "6 Dec"])
+    assert preview.text_content() == "8 Dec · 7 Dec · 6 Dec"
+    rows = page.locator("#past > li")
+    expect(rows).to_have_count(4)
+    expect(rows.nth(0).locator("strong")).to_have_text("Ammad 4")
+    expect(rows.nth(0).locator(".past-day-result")).to_have_text("Ammad won the day")
+    expect(rows.nth(1).locator("strong")).to_have_count(0)
+    expect(rows.nth(1).locator(".past-day-result")).to_have_text("Tie")
+    assert rows.evaluate_all("""rows => rows.every(row => {
+        const scores = row.querySelector(".past-day-line").getBoundingClientRect();
+        const result = row.querySelector(".past-day-result").getBoundingClientRect();
+        return result.top >= scores.bottom && result.left === scores.left;
+    })""")
+    print("PASS the strip shows the three newest of four dates; a single leader stands out through a tie for second")
+    page.close()
+
+
+def reset_archive_range_error(browser, errors):
+    page = browser.new_page(timezone_id="UTC")
+    page.add_init_script("""{
+        const players = ["Aqib", "Ammad", "Tahir"];
+        const events = [{ type: "win", player: "Aqib", at: Date.UTC(2026, 11, 8, 12) }];
+        const past = [{ day: "2026-12-08", wins: { Aqib: Number.MAX_SAFE_INTEGER, Ammad: 0, Tahir: 0 } }];
+        localStorage.setItem("uno.v2", JSON.stringify({ players, events, past }));
+    }""")
+    attach_errors(page, errors)
+    load(page)
+    raw = page.evaluate("localStorage.getItem('uno.v2')")
+    confirm_reset(page)
+    expect(page.locator("#status")).to_have_text("Couldn’t start a new game. Scores are still saved.")
+    scores(page, (1, 0, 0))
+    assert page.evaluate("localStorage.getItem('uno.v2')") == raw
+    print("PASS an archive range error reports that scores are still saved and preserves the record")
+    page.close()
+
+
 def large_history(browser, errors):
     page = browser.new_page(timezone_id="UTC")
     page.add_init_script("""{
@@ -963,6 +1014,8 @@ if __name__ == "__main__":
         unsaved_tab_replacement(browser, errors)
         corrupt_past(browser, errors)
         past_day_migration(browser, errors)
+        past_days_strip_and_ranking(browser, errors)
+        reset_archive_range_error(browser, errors)
         large_history(browser, errors)
         art_fallback(browser)
         assert not errors, errors

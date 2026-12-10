@@ -26,15 +26,15 @@ OWN-WORLD:
 - Pills: bone fill with plum text.
 - Forbidden: red/yellow/green/blue together, any oval mark.
 
-STORY: At a glance the players see who leads (that card is raised, with a LEADS tag), their own wins and cards drawn, and whether a stack is live and how big it is. They say "plus two", "Tahir takes", "undo" or a name, or tap a card. After the game, they open Past games to see who won each one.
+STORY: At a glance the players see who leads (that card is raised, with a LEADS tag), their own wins and cards drawn, and whether a stack is live and how big it is. They say "plus two", "Tahir takes", "undo" or a name, or tap a card. After play, they open Past days to see each day’s win totals and who won the day.
 
 FIRST VIEWPORT (390x844):
-1. Header: "Stack Up" on the left, a "Game N" pill on the right.
+1. Header: "Stack Up" on the left.
 2. Three player cards in one row, about 40% of the height. The leader's card is raised 12px with a LEADS tag; each card is a 44px+ tap target.
 3. Centre "table" region:
    - stack live: a fan of the played cards (+2/+4 art by kind), the total in large yellow, and the hint "Say '<name> takes'"
    - stack empty: a quiet empty table with a one-line voice hint
-4. A Past games strip with the latest three (G14 Tahir · …) that opens the full `details` list below the fold.
+4. A Past days strip with the latest three dates (8 Dec · 7 Dec · 6 Dec) that links to the full list of daily win totals below the fold.
 5. Bottom row of 56px controls:
    - Mic: bone fill when on, with a live dot
    - Undo, New game

@@ -35,3 +35,7 @@ PASS dark: plum on actual yellow central face worst case = 11.69:1
 Forced-colors keyboard focus: screens/10-forced-colors-after.png.
 Reduced-motion 250 ms fade: screens/08-reduced-motion-after.png and browser-smoke.txt.
 Edge Chromium emulation. Real assistive technology, phone display and microphone were not tested.
+PASS light: keyboard focus reaches Past days, the strip has spaced separators and all outcomes are below their totals.
+PASS dark: keyboard focus reaches Past days, the strip has spaced separators and all outcomes are below their totals.
+PASS the history warning uses a separate live region; a score refresh preserves the existing announcement text.
+PASS New game focuses Cancel and announces the Past days description through the native dialog.
