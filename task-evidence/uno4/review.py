@@ -191,7 +191,7 @@ def a11y(browser):
         "Reduced-motion 250 ms fade: screens/08-reduced-motion-after.png and browser-smoke.txt.",
         "Edge Chromium emulation. Real assistive technology, phone display and microphone were not tested.",
     ]
-    (ROOT / "a11y.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (ROOT / "a11y.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return all(not line.startswith("FAIL") for line in lines)
 
 
@@ -364,13 +364,15 @@ def checklist(browser, ratios_ok):
     for num, width in enumerate((320, 375, 768, 1024, 1440), start=15):
         page = page_for(browser, width=width, height=844, mobile=width < 768)
         report = page.evaluate("""() => [innerWidth, document.documentElement.scrollWidth,
-            getComputedStyle(document.body).fontSize, ...["--z-base","--z-effects","--z-dialog"].map(name =>
+            ...["body", ".instruction", ".stack-hint", ".status", ".past-totals"].map(selector =>
+                getComputedStyle(document.querySelector(selector) || document.body).fontSize),
+            ...["--z-base","--z-effects","--z-dialog"].map(name =>
             Number(getComputedStyle(document.documentElement).getPropertyValue(name)))]""")
-        viewports.append(report[0] == report[1] and report[2] == "16px" and report[3] < report[4] < report[5])
+        viewports.append(report[0] == report[1] and all(size == "16px" for size in report[2:7]) and report[7] < report[8] < report[9])
         screenshot(page, f"{num:02d}-layout-{width}-after.png")
         page.close()
     check(9, "Layout, font size and z-index scale", all(viewports),
-          "no horizontal scroll at 320, 375, 768, 1024 and 1440; 16px body; z-index 0/10/20; screenshots 15–19")
+          "no horizontal scroll at 320, 375, 768, 1024 and 1440; 16px body, hints, status and archive text; z-index 0/10/20; screenshots 15–19")
 
     page = page_for(browser)
     stack(page)
@@ -384,7 +386,7 @@ def checklist(browser, ratios_ok):
     }""")
     check(10, "Sized WebP images", dimensions, "rendered player and stack art decode at declared sizes; card-assets.txt records all six file sizes")
     page.close()
-    (ROOT / "uiux-checklist.txt").write_text("\n".join(entries) + "\n", encoding="utf-8")
+    (ROOT / "uiux-checklist.txt").write_text("\n".join(entries) + "\n", encoding="utf-8", newline="\n")
     return all(not item.startswith("FAIL") for item in entries)
 
 

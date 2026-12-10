@@ -32,6 +32,6 @@ PASS failed reset preserves scores and original stack expiry; retry archives onc
 PASS empty reset clears a pending stack without creating an archive
 PASS two tabs synchronize scores and archives while preserving a local stack; a stale action is refused
 PASS corrupt archive stays byte-identical across saves; blocked backup refuses reset and recovery keeps the original
-PASS 50×200 event archive first render: 108.3 ms from navigation, 438,057 UTF-8 bytes
+PASS 50×200 event archive first render: 99.8 ms from navigation, 438,057 UTF-8 bytes
 PASS missing card images fall back to the plain card palette with live score and stack text
 PASS no browser console errors

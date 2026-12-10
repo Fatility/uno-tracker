@@ -6,5 +6,5 @@ PASS 5. Contrast in both themes — computed colors and sampled raster colors in
 PASS 6. Focus on every control — 24/24 keyboard focus rings; forced-colors screenshot under screens/
 PASS 7. Icon and image semantics — Phosphor decorative 18px SVG masks; text labels on all controls; decorative card alt is empty
 PASS 8. State is conveyed by text — LEADS badge on the raised Ammad card and On / aria-pressed on Mic
-PASS 9. Layout, font size and z-index scale — no horizontal scroll at 320, 375, 768, 1024 and 1440; 16px body; z-index 0/10/20; screenshots 15–19
+PASS 9. Layout, font size and z-index scale — no horizontal scroll at 320, 375, 768, 1024 and 1440; 16px body, hints, status and archive text; z-index 0/10/20; screenshots 15–19
 PASS 10. Sized WebP images — rendered player and stack art decode at declared sizes; card-assets.txt records all six file sizes
