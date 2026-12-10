@@ -1,0 +1,13 @@
+PASS both review URLs serve bytes from their respective worktrees
+Edge 158.0.4370.61
+PASS eligible miss, keyboard correction records one win, exact learned recognition records one win
+PASS reload retains learning, Forget removes it, and an ordinary tap after a miss teaches nothing
+PASS plain-text display, empty input, non-win phrases, stack commands and conflicting alternatives
+PASS correction with a live stack records one win and clears the stack
+PASS pending correction clears on next result, undo, reset, mic off, page hide and Forget
+PASS stale correction preserves the newer score and saves no alias
+PASS failed alias save keeps the win and failed removal reports the error
+PASS accent choices, next session and utterance, reload, unsupported fallback and invalid value
+PASS real cross-tab storage events refresh learned names
+PASS 12 comparison screenshots at 360 × 780, with 44 px controls and no horizontal overflow
+PASS no browser console errors

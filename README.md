@@ -28,6 +28,14 @@ The stack clears when a win is recorded, after two minutes without a stack contr
 
 The mic remains on between phrases until you turn it off. It pauses while feedback is spoken, while the reset dialog is open, or while the page is hidden. If the browser lacks speech recognition, use the score buttons. If you blocked microphone access, allow it in your browser’s site settings and tap **Mic** again.
 
+### Correct a misheard name
+
+When a phrase misses, **Heard** shows the top phrase the browser returned. For an eligible win phrase such as “a keeb one,” tap **That was Aqib** to record one win and learn “a keeb.” You can then say “a keeb one,” “a keeb wins,” or “a keeb won.” Learned names require **one**, **1**, **wins**, or **won** after the name. Ordinary card taps record a win without teaching a name. **Forget learned names** clears the saved names on this browser without changing scores.
+
+### Accent
+
+Choose **English (India)**, **English (UK)**, or **English (US)** using the **Accent** picker near the scoring controls. English (India) is the default. Your choice is saved in this browser and applies to the next listening session and spoken reply. If the phone reports that an accent is unsupported, Stack Up switches to English (US) and turns the mic off. Tap **Mic** to try again.
+
 ## Past days
 
 The Past days strip shows the three latest dates. Follow it to see the 30 most recent days with archived wins, with each day’s players ranked by wins. A single leader is marked **won the day**, and a shared lead is marked **Tie**. Wins go to their local calendar date, so a game that crosses midnight contributes to both days. Draws stay in the current game.

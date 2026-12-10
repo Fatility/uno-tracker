@@ -109,7 +109,7 @@
       font-weight: 800;
       white-space: nowrap;
     }
-    button {
+    button, select {
       min-block-size: 44px;
       min-inline-size: 44px;
       background: var(--surface);
@@ -121,7 +121,7 @@
       font-weight: 800;
       cursor: pointer;
     }
-    :where(button, a[href]):focus-visible {
+    :where(button, select, a[href]):focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 3px;
     }
@@ -354,10 +354,31 @@
     }
     #undo { --glyph: url("./assets/icons/arrow-counter-clockwise.svg"); }
     #new-game, .confirm { background: var(--yellow); color: var(--plum); }
+    .correction { margin-block: .75rem; }
+    .voice-settings { margin-block-start: .75rem; }
+    #heard { font-weight: 700; }
+    .correction-actions, .voice-settings {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+    }
+    .correction-actions { margin-block-start: .4rem; }
+    .correction-actions button { font-size: .875rem; padding-inline: .45rem; }
+    .accent-field { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .accent-field label { font-weight: 700; }
+    @media (min-width: 51rem) {
+      .score-controls { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .75rem; }
+      .voice-settings { margin-block-start: 0; }
+    }
+    @media (max-width: 27rem) {
+      .correction-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .correction-actions span { display: block; }
+    }
     .status p:not(:empty) { margin-block-start: .32rem; }
     .status p:empty { display: none; }
     #status { color: var(--text); font-weight: 800; }
-    #storage-note, #history-note { color: var(--warning); font-weight: 700; }
+    #storage-note, #history-note, #settings-note { color: var(--warning); font-weight: 700; }
     .history:focus { outline: none; }
     .history:focus-visible h2 { outline: 3px solid var(--focus); outline-offset: 4px; }
     .history-list, .recent { border-block-start: 1px solid var(--line); margin-block-start: 1.5rem; padding-block-start: .9rem; }
@@ -531,6 +552,15 @@
       <p class="instruction">Tap a player to add a win.</p>
     </div>
 
+    <div class="correction" id="correction" hidden>
+      <p id="heard" aria-hidden="true"></p>
+      <div class="correction-actions" id="correction-actions" hidden>
+        <button type="button" data-correction="Aqib">That was <span>Aqib</span></button>
+        <button type="button" data-correction="Ammad">That was <span>Ammad</span></button>
+        <button type="button" data-correction="Tahir">That was <span>Tahir</span></button>
+      </div>
+    </div>
+
     <section class="table" aria-labelledby="stack-title">
       <div class="stack-fan" id="stack-fan" aria-hidden="true"></div>
       <div class="stack-readout">
@@ -545,10 +575,24 @@
       <span id="past-preview">No past days yet.</span>
     </a>
 
-    <div class="actions toolbar">
-      <button type="button" id="mic" aria-pressed="false" hidden><span class="tool-icon" aria-hidden="true"></span>Mic <span id="mic-state" aria-hidden="true">Off</span></button>
-      <button type="button" id="undo"><span class="tool-icon" aria-hidden="true"></span>Undo</button>
-      <button type="button" id="new-game">New game</button>
+    <div class="score-controls">
+      <div class="actions toolbar">
+        <button type="button" id="mic" aria-pressed="false" hidden><span class="tool-icon" aria-hidden="true"></span>Mic <span id="mic-state" aria-hidden="true">Off</span></button>
+        <button type="button" id="undo"><span class="tool-icon" aria-hidden="true"></span>Undo</button>
+        <button type="button" id="new-game">New game</button>
+      </div>
+
+      <div class="voice-settings">
+        <div class="accent-field">
+          <label for="accent">Accent</label>
+          <select id="accent">
+            <option value="en-IN">English (India)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="en-US">English (US)</option>
+          </select>
+        </div>
+        <button type="button" id="forget-names">Forget learned names</button>
+      </div>
     </div>
 
     <section class="history" id="history" aria-labelledby="past-title" tabindex="-1">
@@ -556,6 +600,8 @@
         <p id="storage-note"></p>
         <p id="voice-note"></p>
         <p id="status"></p>
+        <p id="heard-status" class="sr-only"></p>
+        <p id="settings-note"></p>
       </div>
       <p id="history-note" role="status"></p>
       <div class="history-list">
@@ -584,6 +630,7 @@
 
   <script src="./parse.js"></script>
   <script src="./game.js"></script>
+  <script src="./aliases.js"></script>
   <script src="./voice.js"></script>
   <script src="./fx.js"></script>
   <script>
@@ -598,6 +645,12 @@
     const voiceNote = document.getElementById("voice-note");
     const historyNote = document.getElementById("history-note");
     const status = document.getElementById("status");
+    const correction = document.getElementById("correction");
+    const correctionActions = document.getElementById("correction-actions");
+    const heard = document.getElementById("heard");
+    const heardStatus = document.getElementById("heard-status");
+    const settingsNote = document.getElementById("settings-note");
+    const accent = document.getElementById("accent");
     const mic = document.getElementById("mic");
     const micState = document.getElementById("mic-state");
     const dialog = document.getElementById("reset");
@@ -614,6 +667,14 @@
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const SynthUtterance = window.SpeechSynthesisUtterance;
     const synthesis = window.speechSynthesis;
+    const aliasStore = window.unoAliases.create({
+      getStorage: () => localStorage,
+      events: window,
+      players,
+      learnableAlias: window.learnableAlias,
+    });
+    const languages = ["en-IN", "en-GB", "en-US"];
+    let pendingAlias = null;
     let game = { stack: 0, events: [], past: [] };
     let stackCards = [];
     let stackTimer;
@@ -872,12 +933,15 @@
     }
 
     function addWin(player) {
+      clearCorrection(playerCard(player));
       const counts = applyGameAction({ cmd: "win", player });
-      if (!counts) return;
+      if (!counts) return false;
       feedback(`${player}: ${winText(counts[player].wins)}`);
+      return true;
     }
 
     function undo() {
+      clearCorrection();
       const hadStack = game.stack > 0;
       const last = game.events.at(-1);
       const counts = applyGameAction({ cmd: "undo" });
@@ -896,13 +960,25 @@
     }
 
     function openReset() {
+      clearCorrection();
       fx.clear();
       dialog.showModal();
       voice.dialogChanged();
     }
 
+    function clearCorrection(focusTarget = mic) {
+      if (correctionActions.contains(document.activeElement)) focusTarget.focus({ preventScroll: true });
+      pendingAlias = null;
+      correction.hidden = true;
+      correctionActions.hidden = true;
+      heard.textContent = heardStatus.textContent = "";
+      settingsNote.textContent = "";
+    }
+
     function applyTranscript(transcripts) {
-      const result = window.resolve(transcripts);
+      clearCorrection();
+      const learned = aliasStore.get();
+      const result = window.resolve(transcripts, learned);
       if (result?.fx) {
         const prevTotal = game.stack;
         applyGameAction(result);
@@ -922,14 +998,51 @@
         feedback(players.map((player) =>
           `${player} ${winText(counts[player].wins)}, drew ${counts[player].drawn}`).join(". "));
       } else if (result?.cmd === "new") openReset();
-      else feedback("Didn’t catch that");
+      else {
+        const top = transcripts[0];
+        if (typeof top === "string" && top.trim()) {
+          heard.textContent = heardStatus.textContent = `Heard: “${top}”`;
+          correction.hidden = false;
+          // A null resolution with any recognized action is a conflict.
+          if (!transcripts.some((text) => window.parse(text, learned))) {
+            pendingAlias = window.learnableAlias(top);
+            correctionActions.hidden = pendingAlias === null;
+          }
+        }
+        feedback("Didn’t catch that");
+      }
     }
 
+    function validLang(value) {
+      return languages.includes(value) ? value : languages[0];
+    }
+
+    function loadLang() {
+      try {
+        return validLang(localStorage.getItem("uno.lang"));
+      } catch {
+        return languages[0];
+      }
+    }
+
+    function setLang(value) {
+      accent.value = validLang(value);
+      try {
+        localStorage.setItem("uno.lang", accent.value);
+        settingsNote.textContent = "";
+      } catch {
+        settingsNote.textContent = "Couldn’t save the accent setting.";
+      }
+    }
+
+    accent.value = loadLang();
     const voice = window.createVoiceController({
       createRecognizer: Recognition && (() => new Recognition()),
-      speakText: synthesis && SynthUtterance && ((text, onEnd, onError) => {
+      getLang: () => accent.value,
+      setLang,
+      speakText: synthesis && SynthUtterance && ((text, onEnd, onError, lang) => {
         const utterance = new SynthUtterance(text);
-        utterance.lang = "en-US";
+        utterance.lang = lang;
         utterance.onend = onEnd;
         utterance.onerror = onError;
         synthesis.speak(utterance);
@@ -937,6 +1050,7 @@
       cancelSpeech: () => synthesis?.cancel(),
       applyTranscript,
       onMicChange(enabled) {
+        if (!enabled) clearCorrection();
         mic.setAttribute("aria-pressed", String(enabled));
         micState.textContent = enabled ? "On" : "Off";
         voiceNote.textContent = enabled ? "Say a player’s name or a command." : "";
@@ -951,10 +1065,26 @@
     for (const card of cards) {
       card.addEventListener("click", () => addWin(card.dataset.player));
     }
+    for (const button of correctionActions.querySelectorAll("button")) {
+      button.addEventListener("click", () => {
+        const alias = pendingAlias;
+        const player = button.dataset.correction;
+        if (alias && addWin(player)) settingsNote.textContent = aliasStore.save(alias, player);
+      });
+    }
+    accent.addEventListener("change", () => setLang(accent.value));
+    document.getElementById("forget-names").addEventListener("click", () => {
+      clearCorrection();
+      settingsNote.textContent = aliasStore.forget() || "Learned names cleared.";
+    });
     document.getElementById("undo").addEventListener("click", undo);
     document.getElementById("new-game").addEventListener("click", openReset);
     mic.addEventListener("click", () => voice.setEnabled(mic.getAttribute("aria-pressed") !== "true"));
-    document.addEventListener("visibilitychange", voice.visibilityChanged);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearCorrection();
+      voice.visibilityChanged();
+    });
+    window.addEventListener("pagehide", () => clearCorrection());
     window.addEventListener("storage", (event) => {
       if (event.storageArea === localStorage && (event.key === storageKey || event.key === null) && loadScores()) {
         announceReplacement(true);
