@@ -106,65 +106,144 @@ test("a different invalid value gets its own backup even in the same millisecond
   assert.equal(storage.getItem("uno.v2.bad.1001"), "{second");
 });
 
-const currentEvents = [{ type: "win", player: "Ammad", at: 7 }];
 const v2 = (events, past) => JSON.stringify({ players, events, past });
+const localDate = (day, hour = 12, minute = 0) => new Date(2026, 11, day, hour, minute).getTime();
+const winAt = (player, at) => ({ type: "win", player, at });
+const drawAt = (player, at) => ({ type: "draw", player, n: 4, at });
+const summary = (day, Aqib = 0, Ammad = 0, Tahir = 0) => ({
+  day: "2026-12-" + String(day).padStart(2, "0"),
+  wins: { Aqib, Ammad, Tahir },
+});
+const currentEvents = [winAt("Ammad", localDate(8))];
 
-test("decode reads saves from before past games were added", () => {
+test("decode reads saves from before history was added", () => {
   assert.deepEqual(decode(v2(currentEvents)), { events: currentEvents, past: [] });
 });
 
-test("reset appends the game in one write and drops only the oldest game at the cap", (t) => {
-  const past = Array.from({ length: 50 }, (_, endedAt) => ({ endedAt, events: currentEvents }));
-  const storage = storageWith("uno.v2", v2(currentEvents, past));
+test("reset folds only wins into their local calendar days in one write", (t) => {
+  const priorZone = process.env.TZ;
+  process.env.TZ = "Asia/Karachi";
+  t.after(() => {
+    if (priorZone === undefined) delete process.env.TZ;
+    else process.env.TZ = priorZone;
+  });
+  const before = localDate(8, 23, 59);
+  const after = localDate(9, 0, 1);
+  assert.equal(new Date(before).toISOString().slice(0, 10), new Date(after).toISOString().slice(0, 10));
+  const events = [winAt("Aqib", before), drawAt("Tahir", before), winAt("Ammad", after), winAt("Tahir", after)];
+  const storage = storageWith("uno.v2", v2(events, []));
   const state = { ...load(storage), stack: 8 };
   const write = t.mock.method(storage, "setItem");
-  const result = reset(storage, state, 50);
+  const result = reset(storage, state);
+  const past = [summary(8, 1), summary(9, 0, 1, 1)];
   assert.equal(write.mock.callCount(), 1);
-  assert.equal(result.stack, 0);
-  assert.deepEqual(result.events, []);
-  assert.deepEqual(result.past, [...past.slice(1), { endedAt: 50, events: currentEvents }]);
-  assert.deepEqual(JSON.parse(storage.getItem("uno.v2")), { players, events: [], past: result.past });
-  const emptyReset = reset(storage, result, 51);
-  assert.deepEqual(emptyReset.past, result.past);
+  assert.deepEqual(result, { stack: 0, events: [], past, raw: v2([], past) });
+  assert.deepEqual(state.events, events);
+});
+
+test("reset adds wins to existing dates and leaves history intact after a draw-only or empty game", () => {
+  const events = [winAt("Tahir", localDate(8)), winAt("Tahir", localDate(8)), drawAt("Ammad", localDate(8))];
+  const past = [summary(8, 4, 2), summary(9, 1)];
+  const storage = storageWith("uno.v2", v2(events, past));
+  const result = reset(storage, load(storage));
+  const expected = [summary(8, 4, 2, 2), summary(9, 1)];
+  assert.deepEqual(result.past, expected);
+  assert.deepEqual(past, [summary(8, 4, 2), summary(9, 1)]);
+  const draw = [drawAt("Aqib", localDate(10))];
+  storage.setItem("uno.v2", v2(draw, expected));
+  const drawn = load(storage);
+  const next = reset(storage, drawn);
+  assert.equal(next.past, drawn.past);
+  assert.equal(reset(storage, next).past, drawn.past);
+});
+
+test("reset keeps the 30 most recent distinct days in date order", () => {
+  const previous = Array.from({ length: 30 }, (_, i) => summary(i + 1, 0, 2)).reverse();
+  const storage = storageWith("uno.v2", v2([winAt("Tahir", localDate(31))], previous));
+  const result = reset(storage, load(storage));
+  assert.equal(result.past.length, 30);
+  assert.deepEqual(result.past, [...previous.reverse().slice(1), summary(31, 0, 0, 1)]);
+  assert.deepEqual(decode(v2([], [summary(31), ...previous])).past,
+    [...previous.slice(1), summary(31)]);
+});
+
+test("branch-local games migrate by win time and retain the active game", () => {
+  const first = localDate(8, 23, 58);
+  const second = localDate(9, 0, 2);
+  const games = [
+    { endedAt: second, events: [winAt("Aqib", first), winAt("Ammad", second), drawAt("Aqib", first)] },
+    { endedAt: second, events: [winAt("Tahir", first), winAt("Aqib", first)] },
+    { endedAt: second, events: [drawAt("Aqib", localDate(10))] },
+  ];
+  const raw = v2(currentEvents, games);
+  const storage = storageWith("uno.v2", raw);
+  const migrated = load(storage);
+  const past = [summary(8, 2, 0, 1), summary(9, 0, 1)];
+  assert.deepEqual(migrated, { events: currentEvents, past, migrated: true, raw });
+  assert.equal(storage.getItem("uno.v2"), raw);
+  const saved = save(storage, migrated.events, migrated.past, migrated.raw);
+  assert.deepEqual(load(storage), { events: currentEvents, past, raw: saved, migrated: false });
 });
 
 test("an empty reset saves explicit empty scores over a retained v1 record", () => {
   const storage = storageWith("uno.v1", JSON.stringify({ players, wins: [{ player: "Tahir", at: 1 }] }));
-  const result = reset(storage, { stack: 4, events: [], past: [], raw: null }, 2);
+  const result = reset(storage, { stack: 4, events: [], past: [], raw: null });
   assert.deepEqual(JSON.parse(result.raw), { players, events: [], past: [] });
   assert.deepEqual(load(storage).events, []);
   assert.notEqual(storage.getItem("uno.v1"), null);
 });
 
-test("a failed reset preserves the state and its retry archives exactly once", (t) => {
+test("a failed reset preserves the state and its retry counts wins exactly once", (t) => {
   const raw = v2(currentEvents, []);
   const storage = storageWith("uno.v2", raw);
   const state = { ...load(storage), stack: 8 };
   const write = t.mock.method(storage, "setItem", () => { throw new Error("Quota"); });
-  assert.throws(() => reset(storage, state, 10), /Quota/);
+  assert.throws(() => reset(storage, state), /Quota/);
   assert.deepEqual(state, { ...load(storage), stack: 8 });
   assert.equal(storage.getItem("uno.v2"), raw);
   write.mock.restore();
-  assert.deepEqual(reset(storage, state, 11).past, [{ endedAt: 11, events: currentEvents }]);
+  assert.deepEqual(reset(storage, state).past, [summary(8, 0, 1)]);
 });
 
-test("malformed archives keep current events and preserve the original JSON value", () => {
+test("invalid dates, counts and duplicate dates preserve the original archive JSON", () => {
   const base = v2(currentEvents).slice(0, -1);
-  const badEvent = '[{"endedAt": 2, "events": [{"type":"draw","player":"Tahir","at":2,"n":0}]}]';
-  for (const source of [
-    'null', '[{"endedAt":-1,"events":[]}]', '[{"endedAt":8640000000000001,"events":[]}]',
-    '[{"endedAt":"2","events":[]}]', badEvent,
+  const sources = [
+    "null", '[{"endedAt":-1,"events":[]}]', '[{"endedAt":8640000000000001,"events":[]}]',
+    '[{"endedAt":"2","events":[]}]', '[{"endedAt":2,"events":[{"type":"draw","player":"Tahir","at":2,"n":0}]}]',
+    JSON.stringify([{ endedAt: 2, events: [winAt("Aqib", Number.MAX_SAFE_INTEGER)] }]),
     '{ "nested": [{"past": "literal }, \\" end"}], "number": 123456789012345678901234 }',
-  ]) {
+    ...["2026-02-29", "2026-2-09", "2026-04-31", "2026-13-01", null].map((day) =>
+      JSON.stringify([{ ...summary(8), day }])),
+    ...[
+      { Aqib: 1, Ammad: 0 },
+      { Aqib: 1, Ammad: 0, Tahir: 0, Extra: 1 },
+      { Aqib: -1, Ammad: 0, Tahir: 0 },
+      { Aqib: 1.5, Ammad: 0, Tahir: 0 },
+      { Aqib: Number.MAX_SAFE_INTEGER + 1, Ammad: 0, Tahir: 0 },
+      { Aqib: "1", Ammad: 0, Tahir: 0 },
+    ].map((wins) => JSON.stringify([{ ...summary(8), wins }])),
+    JSON.stringify([summary(8, 1), summary(8, 0, 1)]),
+    JSON.stringify([summary(8), { endedAt: 2, events: [] }]),
+  ];
+  for (const source of sources) {
     const raw = base + ', "past": ' + source + ', "extra":{}}';
     const storage = storageWith("uno.v2", raw);
     const loaded = load(storage);
-    assert.equal(loaded.pastInvalid, true);
+    assert.equal(loaded.pastInvalid, true, source);
     assert.deepEqual(loaded.events, currentEvents);
     assert.equal(loaded.pastSource, source);
     assert.equal(save(storage, [], loaded.past, raw, loaded.pastSource),
       v2([]).slice(0, -1) + ',"past":' + source + '}');
   }
+  const leapDay = [{ ...summary(8), day: "2024-02-29" }];
+  assert.deepEqual(decode(v2([], leapDay)).past, leapDay);
+});
+
+test("reset preserves scores if an archived total would exceed the safe integer range", () => {
+  const raw = v2(currentEvents, [summary(8, 0, Number.MAX_SAFE_INTEGER)]);
+  const storage = storageWith("uno.v2", raw);
+  assert.throws(() => reset(storage, load(storage)), RangeError);
+  assert.equal(storage.getItem("uno.v2"), raw);
 });
 
 test("reset refuses an invalid archive while backup is blocked and recovers once backed up", (t) => {
@@ -172,11 +251,11 @@ test("reset refuses an invalid archive while backup is blocked and recovers once
   const storage = storageWith("uno.v2", raw);
   const state = { ...load(storage), stack: 4 };
   const write = t.mock.method(storage, "setItem", () => { throw new Error("Quota"); });
-  assert.throws(() => reset(storage, state, 10), BackupFailed);
+  assert.throws(() => reset(storage, state), BackupFailed);
   assert.equal(storage.getItem("uno.v2"), raw);
   assert.deepEqual(state, { ...load(storage), stack: 4 });
   write.mock.restore();
-  assert.deepEqual(reset(storage, state, 11).past, [{ endedAt: 11, events: currentEvents }]);
+  assert.deepEqual(reset(storage, state).past, [summary(8, 0, 1)]);
   const backups = [...storage.values.keys()].filter((key) => key.startsWith("uno.v2.bad."));
   assert.equal(backups.length, 1);
   assert.equal(storage.getItem(backups[0]), raw);
@@ -190,7 +269,7 @@ test("a stale score or reset cannot overwrite another window or back up the wron
   storage.setItem("uno.v2", replacement);
   const write = t.mock.method(storage, "setItem");
   assert.throws(() => save(storage, currentEvents, state.past, state.raw, state.pastSource), StaleWrite);
-  assert.throws(() => reset(storage, state, 10), StaleWrite);
+  assert.throws(() => reset(storage, state), StaleWrite);
   assert.equal(storage.getItem("uno.v2"), replacement);
   assert.equal(write.mock.callCount(), 0);
 });

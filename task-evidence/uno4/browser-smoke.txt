@@ -31,7 +31,9 @@ PASS manifest start and scope resolution, PNG sizes, and Apple touch icon
 PASS failed reset preserves scores and original stack expiry; retry archives once, Undo stays local, archive reflows at 320px
 PASS empty reset clears a pending stack without creating an archive
 PASS two tabs synchronize scores and archives while preserving a local stack; a stale action is refused
+PASS a storage event reports dropped unsaved scores and keeps feedback for an already undone change
 PASS corrupt archive stays byte-identical across saves; blocked backup refuses reset and recovery keeps the original
-PASS 50×200 event archive first render: 112.5 ms from navigation, 438,057 UTF-8 bytes
+PASS legacy per-game history migrates on load; reset adds wins by local midnight and renders ranked Past days
+PASS 50×200 legacy events (543,557 bytes) migrated to 30 daily summaries in 100.7ms
 PASS missing card images fall back to the plain card palette with live score and stack text
 PASS no browser console errors

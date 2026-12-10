@@ -649,10 +649,10 @@ def migration(browser, errors):
         {"type": "win", "player": "Ammad", "at": 10},
     ]
     confirm_reset(page)
-    expect(page.locator("#past summary")).to_contain_text("Ammad")
+    expect(page.locator("#past .past-day-result")).to_have_text("Ammad won the day")
     page.reload(wait_until="networkidle")
     scores(page, (0, 0, 0))
-    assert page.evaluate("JSON.parse(localStorage.getItem('uno.v2')).past[0].events[0].player") == "Ammad"
+    assert page.evaluate("JSON.parse(localStorage.getItem('uno.v2')).past[0].wins.Ammad") == 1
     assert page.evaluate("localStorage.getItem('uno.v1') === legacyScores")
     print("PASS v1 wins migrate to v2, archive on first reset and stay archived through reload")
     page.close()
@@ -737,14 +737,13 @@ def archive_and_failed_reset(browser, errors):
     scores(page, (0, 0, 0))
     page.reload(wait_until="networkidle")
     expect(page.locator("#past > li")).to_have_count(1)
-    expect(page.locator("#past summary")).to_contain_text("Game 1 · Aqib")
+    expect(page.locator("#past .past-day-result")).to_have_text("Aqib won the day")
     page.set_viewport_size({"width": 320, "height": 844})
-    page.get_by_role("link", name="Past games").click()
-    summary = page.locator("#past summary")
-    summary.focus()
-    page.keyboard.press("Enter")
-    expect(page.locator("#past details")).to_have_attribute("open", "")
-    expect(page.locator(".past-events li")).to_have_text("Aqib won")
+    link = page.get_by_role("link", name="Past days")
+    link.press("Enter")
+    expect(page.locator("#history")).to_be_focused()
+    expect(page.locator("#past details, #game-number")).to_have_count(0)
+    expect(page.locator(".past-day-line")).to_contain_text("· Aqib 1 · Ammad 0 · Tahir 0")
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     page.locator("#mic").click()
     say(page, "plus four")
@@ -782,7 +781,7 @@ def multiple_pages(browser, errors):
     b.evaluate("window.holdStorageEvent = false")
     confirm_reset(a)
     expect(b.locator("#past > li")).to_have_count(1)
-    expect(b.locator("#past summary")).to_contain_text("Game 1 · Tie")
+    expect(b.locator("#past .past-day-result")).to_have_text("Tie")
     scores(b, (0, 0, 0))
     expect(b.locator("#stack-badge")).to_have_text("Stack +2")
     print("PASS two tabs synchronize scores and archives while preserving a local stack; a stale action is refused")
@@ -799,7 +798,9 @@ def corrupt_past(browser, errors):
     load(page)
     scores(page, (0, 0, 1))
     note = page.locator("#history-note")
-    expect(note).to_have_text("Past games can’t be read. They are kept as they were.")
+    expect(note).to_have_text("Past days can’t be read. They are kept as they were.")
+    expect(note).to_have_attribute("role", "status")
+    assert note.evaluate("node => !node.closest('[aria-atomic=true]')")
     expect(page.locator("#past")).to_be_hidden()
     page.locator('[data-player="Aqib"]').click()
     expect(note).to_be_visible()
@@ -813,30 +814,97 @@ def corrupt_past(browser, errors):
         };
     }""")
     confirm_reset(page)
-    expect(page.locator("#status")).to_have_text("Couldn’t back up past games. New game not started.")
+    expect(page.locator("#status")).to_have_text("Couldn’t back up past days. New game not started.")
     scores(page, (1, 0, 1))
     assert page.evaluate("localStorage.getItem('uno.v2')") == raw
     page.evaluate("() => { Storage.prototype.setItem = window.realSetItem; }")
     confirm_reset(page)
     expect(note).to_be_hidden()
-    expect(page.locator("#past li details")).to_have_count(1)
+    expect(page.locator("#past > li")).to_have_count(2)
+    expect(page.locator("#past .past-day-result")).to_have_text(["Aqib won the day", "Tahir won the day"])
+    expect(page.locator("#status")).to_have_text("New game started. Old past days were backed up.")
     assert page.evaluate("""Object.keys(localStorage).filter(key => key.startsWith('uno.v2.bad.'))
         .map(key => localStorage.getItem(key))""") == [raw]
     print("PASS corrupt archive stays byte-identical across saves; blocked backup refuses reset and recovery keeps the original")
     page.close()
 
 
+def unsaved_tab_replacement(browser, errors):
+    context = browser.new_context()
+    a, b = context.new_page(), context.new_page()
+    for page in (a, b):
+        page.add_init_script(FAKES)
+        attach_errors(page, errors)
+        load(page)
+    b.evaluate("""() => {
+        Storage.prototype.setItem = () => { throw new Error("Storage full"); };
+    }""")
+    b.locator('[data-player="Aqib"]').click()
+    scores(b, (1, 0, 0))
+    expect(b.locator("#storage-note")).to_have_text("Not saved")
+    a.locator('[data-player="Ammad"]').click()
+    scores(b, (0, 1, 0))
+    expect(b.locator("#status")).to_have_text("Scores changed in another window. Unsaved changes here were dropped.")
+    expect(b.locator("#storage-note")).to_have_text("")
+    b.locator('[data-player="Aqib"]').click()
+    b.locator("#undo").click()
+    scores(b, (0, 1, 0))
+    a.locator('[data-player="Tahir"]').click()
+    scores(b, (0, 1, 1))
+    expect(b.locator("#status")).to_have_text("Undid the last win. Aqib: 0 wins")
+    print("PASS a storage event reports dropped unsaved scores and keeps feedback for an already undone change")
+    context.close()
+
+
+def past_day_migration(browser, errors):
+    page = browser.new_page(timezone_id="Asia/Karachi", viewport={"width": 320, "height": 844})
+    page.add_init_script(FAKES)
+    page.add_init_script("""if (localStorage.getItem("uno.v2") === null) {
+        const players = ["Aqib", "Ammad", "Tahir"];
+        const late = Date.UTC(2026, 11, 8, 18, 59);
+        const early = Date.UTC(2026, 11, 8, 19, 1);
+        const win = (player, at) => ({ type: "win", player, at });
+        const events = [win("Ammad", late), win("Aqib", early), { type: "draw", player: "Tahir", n: 8, at: late }];
+        const past = [{ endedAt: early, events: [win("Aqib", late), win("Tahir", early), win("Aqib", early)] }];
+        localStorage.setItem("uno.v2", JSON.stringify({players, events, past}));
+    }""")
+    attach_errors(page, errors)
+    load(page)
+    scores(page, (1, 1, 0))
+    expect(page.locator('[data-player="Tahir"] .draw-count')).to_have_text("drew 8")
+    assert page.evaluate("JSON.parse(localStorage.getItem('uno.v2')).past") == [
+        {"day": "2026-12-08", "wins": {"Aqib": 1, "Ammad": 0, "Tahir": 0}},
+        {"day": "2026-12-09", "wins": {"Aqib": 1, "Ammad": 0, "Tahir": 1}},
+    ]
+    confirm_reset(page)
+    scores(page, (0, 0, 0))
+    expect(page.locator("#past .past-day-line")).to_have_text([
+        "Wed 9 Dec · Aqib 2 · Tahir 1 · Ammad 0",
+        "Tue 8 Dec · Aqib 1 · Ammad 1 · Tahir 0",
+    ])
+    expect(page.locator("#past .past-day-result")).to_have_text(["Aqib won the day", "Tie"])
+    expect(page.locator("#past-preview time")).to_have_text(["9 Dec", "8 Dec"])
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    print("PASS legacy per-game history migrates on load; reset adds wins by local midnight and renders ranked Past days")
+    page.close()
+
+
 def large_history(browser, errors):
-    page = browser.new_page()
+    page = browser.new_page(timezone_id="UTC")
     page.add_init_script("""{
         const players = ["Aqib", "Ammad", "Tahir"];
-        const past = Array.from({length: 50}, (_, game) => ({
-            endedAt: 1700000000000 + game,
-            events: Array.from({length: 200}, (_, i) => ({
-                player: players[i % 3], type: i % 2 ? "win" : "draw", at: i, ...(i % 2 ? {} : {n: 4}),
-            })),
-        }));
-        localStorage.setItem("uno.v2", JSON.stringify({players, events: [], past}));
+        const past = Array.from({length: 50}, (_, game) => {
+            const start = Date.UTC(2026, 8, 1 + game, 12);
+            return {
+                endedAt: start + 600000,
+                events: Array.from({length: 200}, (_, i) => ({
+                    player: players[i % 3], type: i % 2 ? "win" : "draw", at: start + i * 1000, ...(i % 2 ? {} : {n: 4}),
+                })),
+            };
+        });
+        const raw = JSON.stringify({players, events: [], past});
+        localStorage.setItem("uno.v2", raw);
+        window.legacyHistoryBytes = new TextEncoder().encode(raw).length;
         document.addEventListener("DOMContentLoaded", () => {
             requestAnimationFrame(() => requestAnimationFrame(() => { window.historyPaint = performance.now(); }));
         });
@@ -844,10 +912,13 @@ def large_history(browser, errors):
     attach_errors(page, errors)
     assert page.goto(URL, wait_until="domcontentloaded").ok
     page.wait_for_function("Number.isFinite(window.historyPaint)")
-    ms, size = page.evaluate("[window.historyPaint, new TextEncoder().encode(localStorage.getItem('uno.v2')).length]")
-    assert page.locator("#past > li").count() == 50
-    assert page.locator(".past-events > li").count() == 10000
-    print(f"{'PASS' if ms < 200 else 'FAIL'} 50×200 event archive first render: {ms:.1f} ms from navigation, {size:,} UTF-8 bytes")
+    ms, original_size, data = page.evaluate("""[
+        window.historyPaint, window.legacyHistoryBytes, JSON.parse(localStorage.getItem('uno.v2')).past
+    ]""")
+    assert len(data) == page.locator("#past > li").count() == 30
+    assert page.locator("#past details").count() == 0
+    assert all(sum(day["wins"].values()) == 100 for day in data)
+    print(f"{'PASS' if ms < 200 else 'FAIL'} 50×200 legacy events ({original_size:,} bytes) migrated to 30 daily summaries in {ms:.1f}ms")
     assert ms < 200, ms
     page.close()
 
@@ -889,7 +960,9 @@ if __name__ == "__main__":
         manifest(browser, errors)
         archive_and_failed_reset(browser, errors)
         multiple_pages(browser, errors)
+        unsaved_tab_replacement(browser, errors)
         corrupt_past(browser, errors)
+        past_day_migration(browser, errors)
         large_history(browser, errors)
         art_fallback(browser)
         assert not errors, errors

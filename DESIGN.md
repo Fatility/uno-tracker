@@ -58,7 +58,6 @@ typography:
     fontWeight: 700
     lineHeight: 1.4
 rounded:
-  marker: "0.3rem"
   fan-card: "0.5rem"
   sm: "0.55rem"
   md: "0.8rem"
@@ -171,7 +170,7 @@ The deck is three warm, saturated card colours plus an effects-only lilac, set o
 - **Bone** (#f6f1e8): the light-theme ground, the dark-theme text, card edges, pills and the +2 card face.
 - **Table Plum** (#3d1c4e): the stack table in both themes, and the button and dialog surface in dark theme.
 - **Blush Paper** (#ede3e9): the button and dialog surface in light theme.
-- **Dusk Muted** (#624b69 light / #d6c1dc dark): instructions, empty states, the past-games preview and timestamps.
+- **Dusk Muted** (#624b69 light / #d6c1dc dark): instructions, empty states, the past-days preview and outcome labels.
 - **Heather Line** (#806687 light / #a883b2 dark): 1px borders on buttons, pills, the past strip and list dividers.
 - **Violet Focus** (#651a84): the light-theme focus ring. Dark theme uses yellow instead.
 - **Warning Wine / Warning Peach** (#7b3156 light / #ffca99 dark): storage and history failure notes.
@@ -196,21 +195,21 @@ The deck is three warm, saturated card colours plus an effects-only lilac, set o
 - **Display** (800, clamp(3.75rem, 23vw, 9.25rem), 0.95): the win numeral on each player card. It steps down at 2, 3 and 4 digits so it never overflows.
 - **Headline** (800, clamp(2.5rem, 10.8vw, 4.25rem), 1.08): the "Stack Up" wordmark in the header.
 - **Stack total** (800, clamp(2.45rem, 12vw, 4.6rem), 1): the live stack number, set in yellow on the table.
-- **Title** (800, 1.5rem, 1.08): section headings (Past games, Recent activity, the dialog). The table's "Live stack" heading uses the same weight at 1rem.
+- **Title** (800, 1.5rem, 1.08): section headings (Past days, Recent activity, the dialog). The table's "Live stack" heading uses the same weight at 1rem.
 - **Body** (500, 1rem, 1.4): hints, status and history text. Reading text stays at 16px on mobile.
-- **Label** (700, 0.875rem, 1.4): the past-games preview and the mic On/Off state. The "drew N" line on cards uses 700 at clamp(0.85rem, 4.1vw, 1.375rem).
+- **Label** (700, 0.875rem, 1.4): the past-days preview and the mic On/Off state. The "drew N" line on cards uses 700 at clamp(0.85rem, 4.1vw, 1.375rem).
 
 ### Named Rules
-**The Counted Numbers Rule.** Every figure that counts (win numerals, drawn counts, the stack total and game number) uses tabular, lining figures so that roll-up effects and changing values never shift sideways.
+**The Counted Numbers Rule.** Every figure that counts (win numerals, drawn counts, the stack total and Past days counts) uses tabular, lining figures so that roll-up effects and changing values never shift sideways.
 
 ## Layout
 
 The page is a single column with a maximum width of 53rem and 1rem side gutters that respect safe-area insets. It is designed portrait-first at 390x844. From top to bottom:
-1. the header (wordmark left, Game N pill right, 1.65rem below)
+1. the header (wordmark, 1.65rem below)
 2. a three-column card row (equal columns, card gap clamp(0.5rem, 2.2vw, 1.25rem), cards at least 18.75rem tall)
 3. the standing line
 4. the two-column table (fan, then readout split by a 1px line)
-5. the past-games strip
+5. the past-days strip
 6. a toolbar of 56px controls laid out as an auto-fit grid of tracks at least 80px wide with 0.5rem gaps
 7. history below the fold
 
@@ -240,7 +239,6 @@ All shapes are rounded rectangles in a 5:7 playing-card ratio or soft-cornered p
 - 0.8rem corners on buttons and the past strip
 - 0.55rem corners on pills
 - 0.5rem corners on fan cards
-- 0.3rem corners on the past-games marker
 
 Card edges are thick and bone (5px on player cards, 2px on fan and effect cards). Everything else uses 1px heather lines. Chevrons are drawn as two-sided bordered squares rotated 45 degrees. Circles appear only where they are functional: the effects wheel and the live mic dot.
 
@@ -255,7 +253,7 @@ Heavy, plain and tactile.
 - **Hover / Focus / Pressed:** a 1px inset currentColor ring on hover and a 2px ring when pressed, both easing in over 180ms. Focus is a 3px outline offset by 3px, violet in light theme and yellow in dark. Transitions are suspended while an effect runs.
 
 ### Pills
-- **Style:** bone fill, plum 800-weight text, 1px line border, 0.55rem corners. Used for the Game N counter and the LEADS state tag.
+- **Style:** bone fill, plum 800-weight text, 1px line border, 0.55rem corners. Used for the LEADS state tag.
 
 ### Player Card (signature)
 A thick card in the player's colour.
@@ -269,8 +267,8 @@ A thick card in the player's colour.
 - **Fan:** 5:7 cards with 2px bone edges, each rotated and offset. The +2 card is bone and the +4 card is yellow, both using the generated art. An empty table shows a single dashed, tilted card outline.
 - **Readout:** the "Live stack" heading, the yellow stack total and a voice hint.
 
-### Past Games Strip
-A 54px row with a 1px line and 0.8rem corners. It shows the bold "Past games" label, a muted 700-weight preview of the latest games and a chevron, and links to the full history list below. In that list, each game is a details row with a small plum marker whose chevron rotates from 45 to 135 degrees when the row opens.
+### Past Days Strip
+A 54px row with a 1px line and 0.8rem corners. It shows the bold "Past days" label, a muted 700-weight preview of the three latest dates and a chevron, and links to the daily history below. Each static row shows the date, players ranked by wins and the day’s outcome. A single leader’s count is bold, with a muted "won the day" label. A shared lead is labeled "Tie".
 
 ### Dialog
 Surface fill, 1px line, 18px corners and 1.2rem padding, at most 25rem wide, over a plum-tinted backdrop. Cancel and the yellow Confirm button sit side by side.

@@ -94,10 +94,9 @@ def capture(browser):
         page.close()
 
     page = page_for(browser)
-    page.get_by_role("link", name="Past games").click()
-    page.locator("#past summary").first.click()
-    expect(page.locator("#past details").first).to_have_attribute("open", "")
-    screenshot(page, "06-past-expanded-after.png")
+    page.get_by_role("link", name="Past days").click()
+    expect(page.locator("#past .past-day-line").first).to_have_text("Tue 8 Dec · Ammad 4 · Aqib 3 · Tahir 1")
+    screenshot(page, "06-past-days-after.png")
     page.close()
 
     seed = FIXTURE + """
@@ -203,7 +202,7 @@ def style(control):
 
 
 def touch(page):
-    rows = page.locator("button:visible, a[href]:visible, summary:visible").evaluate_all("""nodes => nodes.map(node => {
+    rows = page.locator("button:visible, a[href]:visible").evaluate_all("""nodes => nodes.map(node => {
         const { x, y, width, height } = node.getBoundingClientRect();
         const { touchAction, cursor } = getComputedStyle(node);
         return { x, y, width, height, touchAction, cursor };
@@ -258,7 +257,7 @@ def checklist(browser, ratios_ok):
     page.close()
 
     page = page_for(browser, width=1280, height=900, mobile=False)
-    controls = page.locator("button:visible, a[href]:visible, summary:visible").all()
+    controls = page.locator("button:visible, a[href]:visible").all()
     results, hover_timing = control_feedback(page, controls)
     page.locator("#new-game").click()
     modal_results, modal_timing = control_feedback(page, page.locator("dialog button").all())
@@ -268,13 +267,6 @@ def checklist(browser, ratios_ok):
     check(2, "Hover and pressed states", all(results),
           f"{sum(results)}/{len(results)} visible controls change paint with identical hover bounds")
 
-    detail = page.locator("#past details").first
-    detail.locator("summary").click()
-    info = detail.locator(".past-content").evaluate("""node => {
-        const css = getComputedStyle(node);
-        return [css.animationDuration, css.animationTimingFunction];
-    }""")
-    detail.locator("summary").click()
     mic = page.locator("#mic")
     assert page.locator("#mic-state").inner_text() == "Off"
     mic.click()
@@ -309,9 +301,9 @@ def checklist(browser, ratios_ok):
     check(3, "Micro-interaction timing and one signature effect",
           all(re.fullmatch(r"(0\.18s)(, 0\.18s)*", value) for value in hover_timing)
           and set(toggle_timing[1].split(", ")) == {"ease-out"}
-          and info == ["0.18s", "ease-out"] and active[0] == "0s" and active[1]
+          and active[0] == "0s" and active[1]
           and one_run == active[2] + 1 and light_palette and dark_palette,
-          f"hover 180ms, archive {info}, transition during signature {active[0]}, one replacement run {one_run}, live light/dark palettes verified")
+          f"hover 180ms, transition during signature {active[0]}, one replacement run {one_run}, live light/dark palettes verified")
     seek(page, 2000)
     reduced_page = page_for(browser, reduced=True, theme="dark")
     stack(reduced_page)
@@ -335,7 +327,7 @@ def checklist(browser, ratios_ok):
     focus_ok = []
     for theme in ("light", "dark"):
         focus_page = page_for(browser, theme=theme, mobile=False)
-        selectors = [".card"] * 3 + [".past-strip", "#mic", "#undo", "#new-game"] + ["#past summary"] * 3
+        selectors = [".card"] * 3 + [".past-strip", "#mic", "#undo", "#new-game"]
         for selector in selectors:
             focus_page.keyboard.press("Tab")
             focus_ok.append(focus_page.evaluate("""selector => document.activeElement.matches(selector) &&
@@ -365,7 +357,7 @@ def checklist(browser, ratios_ok):
     for num, width in enumerate((320, 375, 768, 1024, 1440), start=15):
         page = page_for(browser, width=width, height=844, mobile=width < 768)
         report = page.evaluate("""() => [innerWidth, document.documentElement.scrollWidth,
-            ...["body", ".instruction", ".stack-hint", ".status", ".past-totals"].map(selector =>
+            ...["body", ".instruction", ".stack-hint", ".status", ".past-day-line"].map(selector =>
                 getComputedStyle(document.querySelector(selector) || document.body).fontSize),
             ...["--z-base","--z-effects","--z-dialog"].map(name =>
             Number(getComputedStyle(document.documentElement).getPropertyValue(name)))]""")
@@ -470,31 +462,16 @@ def finish_legibility(browser):
         }""")
         assert min(label["sizes"]) >= 14 and label["weights"] == ["800", "800"] and label["body"] == "16px", label
         assert len(set(label["heights"])) == 1 and label["space"] == 12 and label["tagSize"] >= 14 and label["tagFits"], label
-        print(f"PASS {width}px: mic, Live stack and past-game names {label['sizes']}px, body 16px, equal cards, {label['tagSize']}px LEADS fits")
+        print(f"PASS {width}px: mic, Live stack and past-day dates {label['sizes']}px, body 16px, equal cards, {label['tagSize']}px LEADS fits")
         page.close()
 
-    for reduced in (False, True):
-        page = page_for(browser, reduced=reduced)
-        summary = page.locator("#past summary").first
-        marker_style = """node => {
-            const css = getComputedStyle(node.querySelector(".past-marker"), "::before");
-            return [css.transform, css.transitionDuration, css.color];
-        }"""
-        before = summary.evaluate(marker_style)
-        summary.focus()
-        summary.press("Enter")
-        expect(page.locator("#past details").first).to_have_attribute("open", "")
-        page.wait_for_function("""before => {
-            const marker = document.querySelector("#past .past-marker");
-            const transform = new DOMMatrix(getComputedStyle(marker, "::before").transform);
-            return transform.a < -.7 && transform.b > .7 &&
-                getComputedStyle(marker, "::before").transform !== before;
-        }""", arg=before[0])
-        after = summary.evaluate(marker_style)
-        assert before[1] == after[1] == ("0s" if reduced else "0.18s")
-        assert before[2] == after[2] == "rgb(246, 241, 232)"
-        print(f"PASS bone disclosure chevron turns from right to down with Enter, duration {after[1]}")
-        page.close()
+    page = page_for(browser, width=320)
+    page.get_by_role("link", name="Past days").press("Enter")
+    expect(page.locator("#history")).to_be_focused()
+    expect(page.locator("#past .past-day-line").first).to_have_text("Tue 8 Dec · Ammad 4 · Aqib 3 · Tahir 1")
+    expect(page.locator("#past .past-day-result").first).to_have_text("Ammad won the day")
+    print("PASS keyboard link focuses the Past days section with ranked scores and a text outcome")
+    page.close()
 
 
 def touch_dialog(page):

@@ -1,9 +1,9 @@
-PASS 1. Touch — minimum target 56.0px, minimum gap 8.0px across 10 controls; dialog target 56.0px, gap 8.0px; manipulation and pointer checked
-PASS 2. Hover and pressed states — 12/12 visible controls change paint with identical hover bounds
-PASS 3. Micro-interaction timing and one signature effect — hover 180ms, archive ['0.18s', 'ease-out'], transition during signature 0s, one replacement run 2, live light/dark palettes verified
+PASS 1. Touch — minimum target 54.0px, minimum gap 8.0px across 7 controls; dialog target 56.0px, gap 8.0px; manipulation and pointer checked
+PASS 2. Hover and pressed states — 9/9 visible controls change paint with identical hover bounds
+PASS 3. Micro-interaction timing and one signature effect — hover 180ms, transition during signature 0s, one replacement run 2, live light/dark palettes verified
 PASS 4. Reduced motion — {'transition': '0s', 'css': 0, 'fx': [{'time': 250, 'keys': [True, True, True, True]}, {'time': 250, 'keys': [True, True, True, True]}], 'faces': True}; see 08-reduced-motion-after.png
 PASS 5. Contrast in both themes — computed colors and sampled raster colors in a11y.txt
-PASS 6. Focus on every control — 24/24 keyboard focus rings; forced-colors screenshot under screens/
+PASS 6. Focus on every control — 18/18 keyboard focus rings; forced-colors screenshot under screens/
 PASS 7. Icon and image semantics — Phosphor decorative 18px SVG masks; text labels on all controls; decorative card alt is empty
 PASS 8. State is conveyed by text — LEADS badge on the raised Ammad card and On / aria-pressed on Mic
 PASS 9. Layout, font size and z-index scale — no horizontal scroll at 320, 375, 768, 1024 and 1440; 16px body, hints, status and archive text; z-index 0/10/20; screenshots 15–19

@@ -109,7 +109,6 @@
       font-weight: 800;
       white-space: nowrap;
     }
-    #game-number { font-variant-numeric: tabular-nums; }
     button {
       min-block-size: 44px;
       min-inline-size: 44px;
@@ -122,31 +121,22 @@
       font-weight: 800;
       cursor: pointer;
     }
-    :where(button, a[href], summary):focus-visible {
+    :where(button, a[href]):focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 3px;
     }
-    :where(button, .past-strip, summary) { cursor: pointer; touch-action: manipulation; }
-    button:active, .past-strip:active, #past summary:active { box-shadow: inset 0 0 0 2px currentColor; }
+    :where(button, .past-strip) { cursor: pointer; touch-action: manipulation; }
+    button:active, .past-strip:active { box-shadow: inset 0 0 0 2px currentColor; }
     .card:active { border-color: var(--plum); filter: brightness(.92); }
-    #past summary:active { background-color: var(--surface); }
     @media (prefers-reduced-motion: no-preference) {
-      :root:not(.fx-running) :where(button, .past-strip, summary) {
+      :root:not(.fx-running) :where(button, .past-strip) {
         transition: border-color var(--micro-duration) ease-out, background-color var(--micro-duration) ease-out,
           box-shadow var(--micro-duration) ease-out, filter var(--micro-duration) ease-out;
       }
-      :root:not(.fx-running) .past-marker::before {
-        transition: transform var(--micro-duration) ease-out;
-      }
-      :root:not(.fx-running) #past details[open] .past-content {
-        animation: archive-in var(--micro-duration) ease-out;
-      }
     }
-    @keyframes archive-in { from { opacity: .45; } to { opacity: 1; } }
     @media (hover: hover) {
       button:hover:not(:active), .past-strip:hover:not(:active) { box-shadow: inset 0 0 0 1px currentColor; }
       .card:hover:not(:active) { border-color: var(--plum); }
-      #past summary:hover:not(:active) { background-color: var(--surface); }
     }
     .cards {
       display: grid;
@@ -375,42 +365,20 @@
     ol { margin-block: .55rem 0; padding-inline-start: 1.6rem; }
     li { padding-block: .12rem; }
     #past { list-style: none; padding: 0; }
-    #past > li { padding-block: .25rem; }
+    #past > li { padding-block: .65rem; }
     #past > li + li { border-block-start: 1px solid var(--line); }
-    #past summary {
+    .past-day {
       display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: baseline;
-      gap: .65rem;
-      list-style: none;
-      min-block-size: 44px;
-      padding-block: .65rem;
-      cursor: pointer;
+      gap: .1rem 1rem;
     }
-    #past summary::-webkit-details-marker { display: none; }
-    .past-marker {
-      display: inline-grid;
-      place-items: center;
-      flex: none;
-      align-self: center;
-      inline-size: 1.125rem;
-      block-size: 1.125rem;
-      border-radius: .3rem;
-      background: var(--plum);
-      color: var(--bone);
-    }
-    .past-marker::before {
-      content: "";
-      inline-size: .43rem;
-      block-size: .43rem;
-      border-block-start: 2px solid currentColor;
-      border-inline-end: 2px solid currentColor;
-      transform: rotate(45deg);
-    }
-    #past details[open] > summary .past-marker::before { transform: rotate(135deg); }
-    #past summary strong { font-weight: 800; }
-    #past summary time { color: var(--muted); margin-inline-start: .5rem; }
-    .past-totals { margin: .1rem 0 .55rem; padding-inline-start: 1.25rem; }
-    .past-events { margin: 0 0 .8rem; padding-inline-start: 2rem; }
+    .past-day-line > span { white-space: nowrap; }
+    .past-day time, .past-day strong { font-weight: 800; }
+    .past-day-line { font-variant-numeric: tabular-nums lining-nums; }
+    .past-day-result { color: var(--muted); font-weight: 700; }
+    #history-note:not(:empty) { margin-block-start: .32rem; }
     dialog {
       z-index: var(--z-dialog);
       inline-size: min(calc(100% - 2rem), 25rem);
@@ -438,7 +406,6 @@
       :root { --focus: Highlight; }
       .card, .table, .pill { border-color: ButtonText; }
       .player-face, .stack-art { display: none; }
-      .past-marker { color: ButtonText; }
       .tool-icon { background: ButtonText; forced-color-adjust: none; }
       #mic[aria-pressed="true"] #mic-state::before { background: ButtonText; forced-color-adjust: none; }
     }
@@ -541,7 +508,6 @@
   <main>
     <header>
       <h1>Stack Up</h1>
-      <p id="game-number" class="pill">Game 1</p>
     </header>
     <div class="cards">
       <button type="button" class="card" data-player="Aqib">
@@ -578,8 +544,8 @@
     </section>
 
     <a class="past-strip" href="#history" aria-labelledby="past-strip-label" aria-describedby="past-preview">
-      <strong id="past-strip-label">Past games</strong>
-      <span id="past-preview">No past games yet.</span>
+      <strong id="past-strip-label">Past days</strong>
+      <span id="past-preview">No past days yet.</span>
     </a>
 
     <div class="actions toolbar">
@@ -592,13 +558,13 @@
       <div class="status" aria-live="polite" aria-atomic="true">
         <p id="storage-note"></p>
         <p id="voice-note"></p>
-        <p id="history-note"></p>
         <p id="status"></p>
       </div>
+      <p id="history-note" role="status"></p>
       <div class="history-list">
-        <h2 id="past-title">Past games</h2>
-        <p id="past-empty" class="empty">No past games yet.</p>
-        <ol id="past" reversed hidden></ol>
+        <h2 id="past-title">Past days</h2>
+        <p id="past-empty" class="empty">No past days yet.</p>
+        <ol id="past" role="list" reversed hidden></ol>
       </div>
     </section>
     <section class="recent" aria-labelledby="recent-title">
@@ -612,7 +578,7 @@
 
   <dialog id="reset" aria-labelledby="reset-title" aria-describedby="reset-description">
     <h2 id="reset-title">Start a new game?</h2>
-    <p id="reset-description">This game moves to Past games. The active stack clears.</p>
+    <p id="reset-description">Wins go to Past days. The active stack clears.</p>
     <form method="dialog" class="actions">
       <button value="cancel" autofocus>Cancel</button>
       <button value="confirm" class="confirm">Confirm</button>
@@ -644,7 +610,8 @@
     const past = document.getElementById("past");
     const pastEmpty = document.getElementById("past-empty");
     const pastPreview = document.getElementById("past-preview");
-    const gameNumber = document.getElementById("game-number");
+    const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    const shortDayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
     const playerCard = (player) => Array.from(cards).find((card) => card.dataset.player === player);
     const fx = window.unoFx.create(document.getElementById("effects"), playerCard);
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -653,13 +620,18 @@
     let game = { stack: 0, events: [], past: [] };
     let stackCards = [];
     let stackTimer;
+    let savedEvents = game.events;
 
     function loadScores({ initial = false, force = false } = {}) {
+      let droppedUnsaved = false;
       try {
         const record = load(localStorage, { backupInvalid: initial });
         if (!initial && !force && record.raw === game.raw) return;
         fx.clear();
+        droppedUnsaved = game.events.length !== savedEvents.length ||
+          game.events.some((event, index) => event !== savedEvents[index]);
         game = { ...record, stack: game.stack };
+        savedEvents = record.events;
         storageNote.textContent = record.invalid ? "Saved scores are invalid. Starting at zero." : "";
         if (initial && record.migrated) {
           try {
@@ -677,11 +649,17 @@
       }
       render(totals());
       renderPast();
+      return droppedUnsaved;
+    }
+
+    function announceReplacement(droppedUnsaved) {
+      status.textContent = droppedUnsaved
+        ? "Scores changed in another window. Unsaved changes here were dropped."
+        : "Scores changed in another window. Try again.";
     }
 
     function handleStale() {
-      loadScores({ force: true });
-      status.textContent = "Scores changed in another window. Try again.";
+      announceReplacement(loadScores({ force: true }));
     }
 
     function totals(events = game.events) {
@@ -733,62 +711,45 @@
       empty.hidden = game.events.length > 0;
     }
 
-    function pastGame({ endedAt, events }, counts, result, number) {
-      const item = element("li");
-      const details = element("details");
-      const summary = element("summary");
-      const ended = new Date(endedAt);
-      const time = element("time", ended.toLocaleString());
-      time.dateTime = ended.toISOString();
-      const marker = element("span");
-      marker.className = "past-marker";
-      marker.setAttribute("aria-hidden", "true");
-      const label = element("span");
-      label.append(element("strong", "Game " + number + " · " + result), " ", time);
-      summary.append(marker, label);
+    function dayTime(day, formatter) {
+      const parts = formatter.formatToParts(new Date(day + "T00:00:00Z"));
+      const time = element("time", parts.filter((part) => part.type !== "literal").map((part) => part.value).join(" "));
+      time.dateTime = day;
+      return time;
+    }
 
-      const tallies = element("ul");
-      tallies.className = "past-totals";
-      for (const player of players) {
-        const { wins, drawn } = counts[player];
-        tallies.append(element("li", player + ": " + winText(wins) + ", drew " + drawn));
+    function pastDay({ day, wins }) {
+      const ranked = [...players].sort((first, second) => wins[second] - wins[first]);
+      const leading = wins[ranked[0]] > wins[ranked[1]] ? ranked[0] : null;
+      const line = element("span");
+      line.className = "past-day-line";
+      line.append(dayTime(day, dayFormat));
+      for (const player of ranked) {
+        const score = element("span");
+        score.append(" · ", element(player === leading ? "strong" : "span", player + " " + wins[player]));
+        line.append(score);
       }
-      const log = element("ol");
-      log.className = "past-events";
-      log.setAttribute("aria-label", "Game activity");
-      log.reversed = true;
-      log.start = events.length;
-      for (let i = events.length - 1; i >= 0; i -= 1) log.append(eventItem(events[i]));
-      const content = element("div");
-      content.className = "past-content";
-      content.append(tallies, log);
-      details.append(summary, content);
-      item.append(details);
+      const result = element("span", leading ? leading + " won the day" : "Tie");
+      result.className = "past-day-result";
+      const item = element("li");
+      item.className = "past-day";
+      item.append(line, " ", result);
       return item;
     }
 
     function renderPast() {
-      const archive = game.pastInvalid ? [] : game.past;
-      const count = archive.length;
-      gameNumber.textContent = game.pastInvalid ? "Current game" : "Game " + (count + 1);
-      historyNote.textContent = game.pastInvalid ? "Past games can’t be read. They are kept as they were." : "";
-      past.hidden = count === 0;
-      pastEmpty.hidden = count > 0 || !!game.pastInvalid;
-      past.start = count;
-      const items = document.createDocumentFragment();
-      const preview = [];
-      for (let i = count - 1; i >= 0; i -= 1) {
-        const counts = totals(archive[i].events);
-        const result = winner(counts) ?? "Tie";
-        items.append(pastGame(archive[i], counts, result, i + 1));
-        if (preview.length < 3) {
-          const entry = element("span", "G" + (i + 1) + " " + result);
-          preview.push(entry);
-        }
-      }
-      past.replaceChildren(items);
-      pastPreview.replaceChildren(...preview);
-      if (!count) pastPreview.textContent = game.pastInvalid ? "Unavailable" : "No past games yet.";
+      const days = game.pastInvalid ? [] : [...game.past].reverse();
+      historyNote.textContent = game.pastInvalid ? "Past days can’t be read. They are kept as they were." : "";
+      past.hidden = days.length === 0;
+      pastEmpty.hidden = days.length > 0 || !!game.pastInvalid;
+      past.start = days.length;
+      past.replaceChildren(...days.map(pastDay));
+      pastPreview.replaceChildren(...days.slice(0, 3).map(({ day }, i) => {
+        const entry = element("span");
+        entry.append(i ? "· " : "", dayTime(day, shortDayFormat));
+        return entry;
+      }));
+      if (days.length === 0) pastPreview.textContent = game.pastInvalid ? "Unavailable" : "No past days yet.";
     }
 
     function renderStack() {
@@ -839,6 +800,7 @@
       if (next.events !== previous.events) {
         try {
           next.raw = save(localStorage, next.events, game.past, game.raw, game.pastSource);
+          savedEvents = next.events;
           storageNote.textContent = "";
         } catch (error) {
           if (error instanceof StaleWrite) {
@@ -867,22 +829,26 @@
     }
 
     function startNewGame() {
+      const replacedInvalidPast = game.pastInvalid;
       try {
-        game = reset(localStorage, game, Date.now());
+        game = reset(localStorage, game);
       } catch (error) {
         if (error instanceof StaleWrite) handleStale();
-        else if (error instanceof BackupFailed) status.textContent = "Couldn’t back up past games. New game not started.";
+        else if (error instanceof BackupFailed) status.textContent = "Couldn’t back up past days. New game not started.";
         else status.textContent = "Couldn’t start a new game. Scores not saved.";
         return;
       }
       clearTimeout(stackTimer);
       stackCards = [];
       fx.clear();
+      savedEvents = game.events;
       storageNote.textContent = "";
       renderStack();
       render(totals());
       renderPast();
-      status.textContent = "New game started.";
+      status.textContent = replacedInvalidPast
+        ? "New game started. Old past days were backed up."
+        : "New game started.";
     }
 
     function take(player) {
@@ -984,7 +950,9 @@
     mic.addEventListener("click", () => voice.setEnabled(mic.getAttribute("aria-pressed") !== "true"));
     document.addEventListener("visibilitychange", voice.visibilityChanged);
     window.addEventListener("storage", (event) => {
-      if (event.storageArea === localStorage && (event.key === storageKey || event.key === null)) loadScores();
+      if (event.storageArea === localStorage && (event.key === storageKey || event.key === null) && loadScores()) {
+        announceReplacement(true);
+      }
     });
     dialog.addEventListener("close", () => {
       const confirmed = dialog.returnValue === "confirm";

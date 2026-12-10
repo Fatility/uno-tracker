@@ -54,6 +54,58 @@ const unoGame = (() => {
     return source;
   }
 
+  const pastLimit = 30;
+
+  function validDay(day) {
+    if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+    const date = new Date(day + "T00:00:00Z");
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
+  }
+
+  function validDayEntry(entry) {
+    const wins = entry?.wins;
+    return validDay(entry?.day) && wins && typeof wins === "object" && !Array.isArray(wins) &&
+      Object.keys(wins).length === players.length && players.every((player) =>
+        Object.hasOwn(wins, player) && Number.isSafeInteger(wins[player]) && wins[player] >= 0);
+  }
+
+  function localDay(at) {
+    const date = new Date(at);
+    const year = date.getFullYear();
+    if (!Number.isInteger(year) || year < 0 || year > 9999) {
+      throw new RangeError("Win date is outside the archive date range");
+    }
+    const twoDigits = (number) => String(number).padStart(2, "0");
+    return String(year).padStart(4, "0") + "-" + twoDigits(date.getMonth() + 1) + "-" + twoDigits(date.getDate());
+  }
+
+  function recentDays(days) {
+    return [...days].sort((first, second) => first.day.localeCompare(second.day)).slice(-pastLimit);
+  }
+
+  function archiveWins(past, events) {
+    const wins = events.filter((event) => event.type === "win");
+    if (wins.length === 0) return past;
+    const byDay = new Map(past.map(({ day, wins }) => [day, { day, wins: { ...wins } }]));
+    for (const { at, player } of wins) {
+      const day = localDay(at);
+      if (!byDay.has(day)) {
+        byDay.set(day, { day, wins: Object.fromEntries(players.map((name) => [name, 0])) });
+      }
+      const scores = byDay.get(day).wins;
+      if (!Number.isSafeInteger(scores[player] + 1)) throw new RangeError("Archived win count is too large");
+      scores[player] += 1;
+    }
+    return recentDays(byDay.values());
+  }
+
+  function validOldGame(game) {
+    return game && !Object.hasOwn(game, "day") && !Object.hasOwn(game, "wins") &&
+      Number.isSafeInteger(game.endedAt) && game.endedAt >= 0 &&
+      Number.isFinite(new Date(game.endedAt).getTime()) &&
+      Array.isArray(game.events) && game.events.every(validEvent);
+  }
+
   function decode(raw, legacy) {
     let saved;
     try {
@@ -68,11 +120,19 @@ const unoGame = (() => {
     }
     if (legacy || !Array.isArray(saved.events) || !saved.events.every(validEvent)) return null;
     const { events, past = [] } = saved;
-    const validPast = Array.isArray(past) && past.every((game) =>
-      Number.isSafeInteger(game?.endedAt) && game.endedAt >= 0 &&
-      Number.isFinite(new Date(game.endedAt).getTime()) &&
-      Array.isArray(game.events) && game.events.every(validEvent));
-    if (validPast) return { events, past };
+    if (Array.isArray(past)) {
+      if (past.every(validDayEntry) && new Set(past.map(({ day }) => day)).size === past.length) {
+        return { events, past: recentDays(past) };
+      }
+      if (past.every(validOldGame)) {
+        try {
+          return { events, past: archiveWins([], past.flatMap((game) => game.events)), migrated: true };
+        } catch (error) {
+          if (!(error instanceof RangeError)) throw error;
+          // Preserve old records that cannot be represented by the day format.
+        }
+      }
+    }
     return { events, past, pastInvalid: true, pastSource: pastSource(raw) };
   }
 
@@ -93,7 +153,7 @@ const unoGame = (() => {
     const source = legacy ? storage.getItem(legacyKey) : raw;
     if (source === null) return { events: [], past: [], raw };
     const record = decode(source, legacy);
-    if (record) return { ...record, raw, migrated: legacy };
+    if (record) return { ...record, raw, migrated: legacy || record.migrated === true };
     if (backupInvalid) {
       try {
         backup(storage, legacy ? legacyKey : storageKey, source);
@@ -119,10 +179,10 @@ const unoGame = (() => {
     return raw;
   }
 
-  function reset(storage, state, at) {
+  function reset(storage, state) {
     const { raw: expectedRaw, events, past, pastInvalid } = state;
     const archive = pastInvalid ? [] : past;
-    const nextPast = events.length ? [...archive, { endedAt: at, events }].slice(-50) : archive;
+    const nextPast = archiveWins(archive, events);
     if (pastInvalid) {
       assertCurrent(storage, expectedRaw);
       try {
