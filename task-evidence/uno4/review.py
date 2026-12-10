@@ -457,13 +457,20 @@ def finish_legibility(browser):
                 body: css("body").fontSize,
                 heights: [...document.querySelectorAll(".card")].map(card => card.offsetHeight),
                 space: parseFloat(css(".card.is-leading").paddingBlockStart) - parseFloat(css(".card:not(.is-leading)").paddingBlockStart),
-                tagFits: document.querySelector(".card.is-leading .lead-tag").getBoundingClientRect().bottom <
-                    document.querySelector(".card.is-leading .lead-tag + span").getBoundingClientRect().top,
+                tagSize: parseFloat(css(".card.is-leading .lead-tag").fontSize),
+                tagFits: (() => {
+                    const card = document.querySelector(".card.is-leading");
+                    const bounds = card.getBoundingClientRect();
+                    const label = card.querySelector(".lead-tag").getBoundingClientRect();
+                    return label.left >= bounds.left + card.clientLeft &&
+                        label.right <= bounds.left + card.clientLeft + card.clientWidth &&
+                        label.bottom < card.querySelector(".lead-tag + span").getBoundingClientRect().top;
+                })(),
             };
         }""")
         assert min(label["sizes"]) >= 14 and label["weights"] == ["800", "800"] and label["body"] == "16px", label
-        assert len(set(label["heights"])) == 1 and label["space"] == 12 and label["tagFits"], label
-        print(f"PASS {width}px: mic, Live stack and past-game names {label['sizes']}px, body 16px, equal cards, LEADS fits")
+        assert len(set(label["heights"])) == 1 and label["space"] == 12 and label["tagSize"] >= 14 and label["tagFits"], label
+        print(f"PASS {width}px: mic, Live stack and past-game names {label['sizes']}px, body 16px, equal cards, {label['tagSize']}px LEADS fits")
         page.close()
 
     for reduced in (False, True):

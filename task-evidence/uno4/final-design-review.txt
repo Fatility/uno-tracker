@@ -1,0 +1,8 @@
+Edge 158.0.4370.61 final design verification
+PASS 320px light, Ammad: 14px LEADS, 3.2px clearance above name, three 300px cards
+PASS 320px light, Aqib: 14px LEADS, 3.2px clearance above name, three 300px cards
+PASS 320px light, Tahir: 14px LEADS, 3.2px clearance above name, three 300px cards
+PASS 320px dark, Ammad: 14px LEADS, 3.2px clearance above name, three 300px cards
+PASS 320px dark, Aqib: 14px LEADS, 3.2px clearance above name, three 300px cards
+PASS 320px dark, Tahir: 14px LEADS, 3.2px clearance above name, three 300px cards
+PASS requested desktop, mobile, rest 01–02 and layout 15–19 screenshots recaptured

@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T08:32:11.740Z",
+  "title": "Design System: Stack Up",
+  "extensions": {
+    "colorMeta": {
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "oklch(96% 0.013 82.4)",
+        "tonalRamp": [
+          "oklch(15% 0.003 82.4)",
+          "oklch(26% 0.008 82.4)",
+          "oklch(38% 0.013 82.4)",
+          "oklch(50% 0.013 82.4)",
+          "oklch(62% 0.013 82.4)",
+          "oklch(74% 0.013 82.4)",
+          "oklch(85% 0.008 82.4)",
+          "oklch(95% 0.003 82.4)"
+        ]
+      },
+      "plum": {
+        "role": "neutral",
+        "displayName": "Deep Plum",
+        "canonical": "oklch(23.4% 0.077 312.8)",
+        "tonalRamp": [
+          "oklch(15% 0.015 312.8)",
+          "oklch(26% 0.049 312.8)",
+          "oklch(38% 0.077 312.8)",
+          "oklch(50% 0.077 312.8)",
+          "oklch(62% 0.077 312.8)",
+          "oklch(74% 0.077 312.8)",
+          "oklch(85% 0.046 312.8)",
+          "oklch(95% 0.015 312.8)"
+        ]
+      },
+      "table": {
+        "role": "neutral",
+        "displayName": "Table Plum",
+        "canonical": "oklch(29.8% 0.093 312.6)",
+        "tonalRamp": [
+          "oklch(15% 0.019 312.6)",
+          "oklch(26% 0.059 312.6)",
+          "oklch(38% 0.093 312.6)",
+          "oklch(50% 0.093 312.6)",
+          "oklch(62% 0.093 312.6)",
+          "oklch(74% 0.093 312.6)",
+          "oklch(85% 0.056 312.6)",
+          "oklch(95% 0.019 312.6)"
+        ]
+      },
+      "tangerine": {
+        "role": "primary",
+        "displayName": "Tangerine",
+        "canonical": "oklch(68.2% 0.211 37.7)",
+        "tonalRamp": [
+          "oklch(15% 0.04 37.7)",
+          "oklch(26% 0.128 37.7)",
+          "oklch(38% 0.2 37.7)",
+          "oklch(50% 0.2 37.7)",
+          "oklch(62% 0.2 37.7)",
+          "oklch(74% 0.2 37.7)",
+          "oklch(85% 0.12 37.7)",
+          "oklch(95% 0.04 37.7)"
+        ]
+      },
+      "mint": {
+        "role": "primary",
+        "displayName": "Sea Mint",
+        "canonical": "oklch(82.3% 0.166 164.1)",
+        "tonalRamp": [
+          "oklch(15% 0.033 164.1)",
+          "oklch(26% 0.106 164.1)",
+          "oklch(38% 0.166 164.1)",
+          "oklch(50% 0.166 164.1)",
+          "oklch(62% 0.166 164.1)",
+          "oklch(74% 0.166 164.1)",
+          "oklch(85% 0.1 164.1)",
+          "oklch(95% 0.033 164.1)"
+        ]
+      },
+      "yellow": {
+        "role": "primary",
+        "displayName": "Warm Yellow",
+        "canonical": "oklch(87.9% 0.162 90.9)",
+        "tonalRamp": [
+          "oklch(15% 0.032 90.9)",
+          "oklch(26% 0.104 90.9)",
+          "oklch(38% 0.162 90.9)",
+          "oklch(50% 0.162 90.9)",
+          "oklch(62% 0.162 90.9)",
+          "oklch(74% 0.162 90.9)",
+          "oklch(85% 0.097 90.9)",
+          "oklch(95% 0.032 90.9)"
+        ]
+      },
+      "lilac": {
+        "role": "tertiary",
+        "displayName": "Lilac",
+        "canonical": "oklch(72.5% 0.165 298.2)",
+        "tonalRamp": [
+          "oklch(15% 0.033 298.2)",
+          "oklch(26% 0.106 298.2)",
+          "oklch(38% 0.165 298.2)",
+          "oklch(50% 0.165 298.2)",
+          "oklch(62% 0.165 298.2)",
+          "oklch(74% 0.165 298.2)",
+          "oklch(85% 0.099 298.2)",
+          "oklch(95% 0.033 298.2)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Blush Paper",
+        "canonical": "oklch(92.5% 0.013 340.6)",
+        "tonalRamp": [
+          "oklch(15% 0.003 340.6)",
+          "oklch(26% 0.009 340.6)",
+          "oklch(38% 0.013 340.6)",
+          "oklch(50% 0.013 340.6)",
+          "oklch(62% 0.013 340.6)",
+          "oklch(74% 0.013 340.6)",
+          "oklch(85% 0.008 340.6)",
+          "oklch(95% 0.003 340.6)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Dusk Muted",
+        "canonical": "oklch(44.8% 0.056 318.2)",
+        "tonalRamp": [
+          "oklch(15% 0.011 318.2)",
+          "oklch(26% 0.036 318.2)",
+          "oklch(38% 0.056 318.2)",
+          "oklch(50% 0.056 318.2)",
+          "oklch(62% 0.056 318.2)",
+          "oklch(74% 0.056 318.2)",
+          "oklch(85% 0.033 318.2)",
+          "oklch(95% 0.011 318.2)"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Dusk Muted (dark theme)",
+        "canonical": "oklch(83.7% 0.043 318.7)",
+        "tonalRamp": [
+          "oklch(15% 0.009 318.7)",
+          "oklch(26% 0.028 318.7)",
+          "oklch(38% 0.043 318.7)",
+          "oklch(50% 0.043 318.7)",
+          "oklch(62% 0.043 318.7)",
+          "oklch(74% 0.043 318.7)",
+          "oklch(85% 0.026 318.7)",
+          "oklch(95% 0.009 318.7)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Heather Line",
+        "canonical": "oklch(54.8% 0.059 319)",
+        "tonalRamp": [
+          "oklch(15% 0.012 319)",
+          "oklch(26% 0.038 319)",
+          "oklch(38% 0.059 319)",
+          "oklch(50% 0.059 319)",
+          "oklch(62% 0.059 319)",
+          "oklch(74% 0.059 319)",
+          "oklch(85% 0.035 319)",
+          "oklch(95% 0.012 319)"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Heather Line (dark theme)",
+        "canonical": "oklch(66.1% 0.08 319)",
+        "tonalRamp": [
+          "oklch(15% 0.016 319)",
+          "oklch(26% 0.051 319)",
+          "oklch(38% 0.08 319)",
+          "oklch(50% 0.08 319)",
+          "oklch(62% 0.08 319)",
+          "oklch(74% 0.08 319)",
+          "oklch(85% 0.048 319)",
+          "oklch(95% 0.016 319)"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Violet Focus",
+        "canonical": "oklch(39.5% 0.169 313.5)",
+        "tonalRamp": [
+          "oklch(15% 0.034 313.5)",
+          "oklch(26% 0.108 313.5)",
+          "oklch(38% 0.169 313.5)",
+          "oklch(50% 0.169 313.5)",
+          "oklch(62% 0.169 313.5)",
+          "oklch(74% 0.169 313.5)",
+          "oklch(85% 0.101 313.5)",
+          "oklch(95% 0.034 313.5)"
+        ]
+      },
+      "warning": {
+        "role": "neutral",
+        "displayName": "Warning Wine",
+        "canonical": "oklch(42.8% 0.112 351.7)",
+        "tonalRamp": [
+          "oklch(15% 0.022 351.7)",
+          "oklch(26% 0.071 351.7)",
+          "oklch(38% 0.112 351.7)",
+          "oklch(50% 0.112 351.7)",
+          "oklch(62% 0.112 351.7)",
+          "oklch(74% 0.112 351.7)",
+          "oklch(85% 0.067 351.7)",
+          "oklch(95% 0.022 351.7)"
+        ]
+      },
+      "warning-dark": {
+        "role": "neutral",
+        "displayName": "Warning Peach",
+        "canonical": "oklch(87.4% 0.088 64)",
+        "tonalRamp": [
+          "oklch(15% 0.018 64)",
+          "oklch(26% 0.056 64)",
+          "oklch(38% 0.088 64)",
+          "oklch(50% 0.088 64)",
+          "oklch(62% 0.088 64)",
+          "oklch(74% 0.088 64)",
+          "oklch(85% 0.053 64)",
+          "oklch(95% 0.018 64)"
+        ]
+      },
+      "fx-1": {
+        "role": "tertiary",
+        "displayName": "Effects 1 (light theme)",
+        "canonical": "oklch(57% 0.184 37.5)",
+        "tonalRamp": [
+          "oklch(15% 0.037 37.5)",
+          "oklch(26% 0.118 37.5)",
+          "oklch(38% 0.184 37.5)",
+          "oklch(50% 0.184 37.5)",
+          "oklch(62% 0.184 37.5)",
+          "oklch(74% 0.184 37.5)",
+          "oklch(85% 0.11 37.5)",
+          "oklch(95% 0.037 37.5)"
+        ]
+      },
+      "fx-2": {
+        "role": "tertiary",
+        "displayName": "Effects 2 (light theme)",
+        "canonical": "oklch(49.7% 0.102 162.6)",
+        "tonalRamp": [
+          "oklch(15% 0.02 162.6)",
+          "oklch(26% 0.065 162.6)",
+          "oklch(38% 0.102 162.6)",
+          "oklch(50% 0.102 162.6)",
+          "oklch(62% 0.102 162.6)",
+          "oklch(74% 0.102 162.6)",
+          "oklch(85% 0.061 162.6)",
+          "oklch(95% 0.02 162.6)"
+        ]
+      },
+      "fx-3": {
+        "role": "tertiary",
+        "displayName": "Effects 3 (light theme)",
+        "canonical": "oklch(53.5% 0.114 73.4)",
+        "tonalRamp": [
+          "oklch(15% 0.023 73.4)",
+          "oklch(26% 0.073 73.4)",
+          "oklch(38% 0.114 73.4)",
+          "oklch(50% 0.114 73.4)",
+          "oklch(62% 0.114 73.4)",
+          "oklch(74% 0.114 73.4)",
+          "oklch(85% 0.068 73.4)",
+          "oklch(95% 0.023 73.4)"
+        ]
+      },
+      "fx-4": {
+        "role": "tertiary",
+        "displayName": "Effects 4 (light theme)",
+        "canonical": "oklch(55.3% 0.184 297.5)",
+        "tonalRamp": [
+          "oklch(15% 0.037 297.5)",
+          "oklch(26% 0.118 297.5)",
+          "oklch(38% 0.184 297.5)",
+          "oklch(50% 0.184 297.5)",
+          "oklch(62% 0.184 297.5)",
+          "oklch(74% 0.184 297.5)",
+          "oklch(85% 0.11 297.5)",
+          "oklch(95% 0.037 297.5)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Win Numeral",
+        "purpose": "The giant win count on each player card; steps down at 2, 3 and 4 digits."
+      },
+      "headline": {
+        "displayName": "Wordmark",
+        "purpose": "The Stack Up header title."
+      },
+      "stack-total": {
+        "displayName": "Stack Total",
+        "purpose": "The live stack number, yellow on the table."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings and the dialog title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Hints, status and history; 16px reading text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Past-games preview and mic state."
+      }
+    },
+    "themes": {
+      "dark": {
+        "page": "{colors.plum}",
+        "surface": "{colors.table}",
+        "text": "{colors.bone}",
+        "muted": "{colors.muted-dark}",
+        "line": "{colors.line-dark}",
+        "focus": "{colors.yellow}",
+        "warning": "{colors.warning-dark}",
+        "fx-1": "{colors.tangerine}",
+        "fx-2": "{colors.mint}",
+        "fx-3": "{colors.yellow}",
+        "fx-4": "{colors.lilac}",
+        "shadow": "#0007"
+      },
+      "light": {
+        "page": "{colors.bone}",
+        "surface": "{colors.surface}",
+        "text": "{colors.plum}",
+        "muted": "{colors.muted}",
+        "line": "{colors.line}",
+        "focus": "{colors.focus}",
+        "warning": "{colors.warning}",
+        "fx-1": "{colors.fx-1}",
+        "fx-2": "{colors.fx-2}",
+        "fx-3": "{colors.fx-3}",
+        "fx-4": "{colors.fx-4}",
+        "shadow": "#0004"
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "0 .38rem .75rem var(--shadow)",
+        "purpose": "Player cards at rest."
+      },
+      {
+        "name": "table-well",
+        "value": "inset 0 2px .5rem var(--shadow)",
+        "purpose": "The sunken stack table."
+      },
+      {
+        "name": "fan-card",
+        "value": "0 .3rem .65rem #0008",
+        "purpose": "Cards in the stack fan."
+      },
+      {
+        "name": "flying-card",
+        "value": "0 .5rem 1.5rem var(--shadow)",
+        "purpose": "The effect card landing on the fan."
+      },
+      {
+        "name": "hover-ring",
+        "value": "inset 0 0 0 1px currentColor",
+        "purpose": "Control hover."
+      },
+      {
+        "name": "pressed-ring",
+        "value": "inset 0 0 0 2px currentColor",
+        "purpose": "Control pressed."
+      }
+    ],
+    "motion": [
+      {
+        "name": "micro",
+        "value": "180ms ease-out",
+        "purpose": "Border, fill, ring and filter changes on controls; suspended while an effect runs."
+      },
+      {
+        "name": "wheel-spin",
+        "value": "730ms cubic-bezier(.17,.7,.24,1)",
+        "purpose": "Four-colour wheel when a stack contribution lands."
+      },
+      {
+        "name": "take-flyer",
+        "value": "360ms ease-in-out, 40ms stagger",
+        "purpose": "Card backs flying into the taker's card."
+      },
+      {
+        "name": "reduced-fade",
+        "value": "250ms opacity",
+        "purpose": "Replaces every effect under prefers-reduced-motion."
+      }
+    ],
+    "states": [
+      {
+        "name": "leader-lift",
+        "value": "translate: 0 -12px",
+        "purpose": "The leading card only."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid var(--focus); outline-offset: 3px",
+        "purpose": "Every focusable control."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "min-width: 44rem"
+      },
+      {
+        "name": "narrow",
+        "value": "max-width: 22rem"
+      }
+    ],
+    "zIndex": [
+      {
+        "name": "base",
+        "value": 0
+      },
+      {
+        "name": "effects",
+        "value": 10
+      },
+      {
+        "name": "dialog",
+        "value": 20
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Player Card",
+      "kind": "card",
+      "refersTo": "player-card-aqib",
+      "description": "A thick card in the player's deck colour; the whole card is the add-a-win button.",
+      "html": "<button class=\"ds-card\"><span>Aqib</span><span class=\"ds-count\">7</span><span class=\"ds-drew\">drew 12</span></button>",
+      "css": ".ds-card{--bone:#f6f1e8;--plum:#2a1037;--table:#3d1c4e;--tangerine:#ff5a1f;--mint:#2ee6a8;--yellow:#ffd23f;--surface:#ede3e9;--text:var(--plum);--muted:#624b69;--line:#806687;--focus:#651a84;--shadow:#0004;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;position:relative;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;inline-size:8rem;min-block-size:18.75rem;padding:1.6rem .2rem 1.25rem;border:5px solid var(--bone);border-radius:18px;background:var(--tangerine);color:var(--plum);box-shadow:0 .38rem .75rem var(--shadow);font-size:1.4rem;font-weight:800;cursor:pointer;transition:border-color 180ms ease-out,filter 180ms ease-out;}.ds-card:hover:not(:active){border-color:var(--plum);}.ds-card:active{border-color:var(--plum);filter:brightness(.92);}.ds-card:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}.ds-card .ds-count{align-self:center;font-size:6rem;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums lining-nums;}.ds-card .ds-drew{font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;}"
+    },
+    {
+      "name": "Leading Player Card",
+      "kind": "card",
+      "refersTo": "player-card-ammad",
+      "description": "The leader's card, raised 12px with a LEADS state pill.",
+      "html": "<button class=\"ds-card ds-lead\"><span class=\"ds-tag\">LEADS</span><span>Ammad</span><span class=\"ds-count\">9</span><span class=\"ds-drew\">drew 4</span></button>",
+      "css": ".ds-card{--bone:#f6f1e8;--plum:#2a1037;--table:#3d1c4e;--tangerine:#ff5a1f;--mint:#2ee6a8;--yellow:#ffd23f;--surface:#ede3e9;--text:var(--plum);--muted:#624b69;--line:#806687;--focus:#651a84;--shadow:#0004;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;position:relative;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;inline-size:8rem;min-block-size:18.75rem;padding:1.6rem .2rem 1.25rem;border:5px solid var(--bone);border-radius:18px;background:var(--mint);color:var(--plum);box-shadow:0 .38rem .75rem var(--shadow);font-size:1.4rem;font-weight:800;cursor:pointer;transition:border-color 180ms ease-out,filter 180ms ease-out;}.ds-card:hover:not(:active){border-color:var(--plum);}.ds-card:active{border-color:var(--plum);filter:brightness(.92);}.ds-card:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}.ds-card .ds-count{align-self:center;font-size:6rem;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums lining-nums;}.ds-card .ds-drew{font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;}.ds-lead{translate:0 -12px;padding-block-start:calc(1.6rem + 12px);}.ds-tag{position:absolute;inset-block-start:.5rem;padding:.2rem .55rem;font-size:.875rem;border:1px solid var(--line);border-radius:.55rem;background:var(--bone);color:var(--plum);letter-spacing:.08em;line-height:1;}"
+    },
+    {
+      "name": "Pill",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Bone pill with plum ink for the game counter.",
+      "html": "<span class=\"ds-pill\">Game 14</span>",
+      "css": ".ds-pill{--bone:#f6f1e8;--plum:#2a1037;--table:#3d1c4e;--tangerine:#ff5a1f;--mint:#2ee6a8;--yellow:#ffd23f;--surface:#ede3e9;--text:var(--plum);--muted:#624b69;--line:#806687;--focus:#651a84;--shadow:#0004;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;display:inline-block;padding:.3rem .55rem;border:1px solid var(--line);border-radius:.55rem;background:var(--bone);color:var(--plum);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button-toolbar",
+      "description": "Default 56px toolbar control with a leading Phosphor icon.",
+      "html": "<button class=\"ds-btn\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z\"/></svg>Undo</button>",
+      "css": ".ds-btn{--bone:#f6f1e8;--plum:#2a1037;--table:#3d1c4e;--tangerine:#ff5a1f;--mint:#2ee6a8;--yellow:#ffd23f;--surface:#ede3e9;--text:var(--plum);--muted:#624b69;--line:#806687;--focus:#651a84;--shadow:#0004;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-block-size:56px;min-inline-size:44px;padding:.45rem .65rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;transition:border-color 180ms ease-out,background-color 180ms ease-out,box-shadow 180ms ease-out;}.ds-btn:hover:not(:active){box-shadow:inset 0 0 0 1px currentColor;}.ds-btn:active{box-shadow:inset 0 0 0 2px currentColor;}.ds-btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}"
+    },
+    {
+      "name": "Action Button",
+      "kind": "button",
+      "refersTo": "button-action",
+      "description": "Yellow forward action: New game, Confirm.",
+      "html": "<button class=\"ds-btn ds-btn-action\">New game</button>",
+      "css": ".ds-btn{--bone:#f6f1e8;--plum:#2a1037;--table:#3d1c4e;--tangerine:#ff5a1f;--mint:#2ee6a8;--yellow:#ffd23f;--surface:#ede3e9;--text:var(--plum);--muted:#624b69;--line:#806687;--focus:#651a84;--shadow:#0004;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-block-size:56px;min-inline-size:44px;padding:.45rem .65rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;transition:border-color 180ms ease-out,background-color 180ms ease-out,box-shadow 180ms ease-out;}.ds-btn:hover:not(:active){box-shadow:inset 0 0 0 1px currentColor;}.ds-btn:active{box-shadow:inset 0 0 0 2px currentColor;}.ds-btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}.ds-btn-action{background:var(--yellow);color:var(--plum);}"
+    },
+    {
+      "name": "Mic Button (on)",
+      "kind": "button",
+      "refersTo": "button-mic-on",
+      "description": "Pressed mic: bone fill, plum ink, live dot before On.",
+      "html": "<button class=\"ds-btn ds-btn-mic\" aria-pressed=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z\"/></svg>Mic <span class=\"ds-state\">On</span></button>",
+      "css": ".ds-btn{--bone:#f6f1e8;--plum:#2a1037;--table:#3d1c4e;--tangerine:#ff5a1f;--mint:#2ee6a8;--yellow:#ffd23f;--surface:#ede3e9;--text:var(--plum);--muted:#624b69;--line:#806687;--focus:#651a84;--shadow:#0004;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-block-size:56px;min-inline-size:44px;padding:.45rem .65rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;transition:border-color 180ms ease-out,background-color 180ms ease-out,box-shadow 180ms ease-out;}.ds-btn:hover:not(:active){box-shadow:inset 0 0 0 1px currentColor;}.ds-btn:active{box-shadow:inset 0 0 0 2px currentColor;}.ds-btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}.ds-btn-mic{background:var(--bone);color:var(--plum);}.ds-state{font-size:.875rem;font-weight:700;}.ds-state::before{content:\"\";display:inline-block;inline-size:.48rem;aspect-ratio:1;margin-inline-end:.22em;border-radius:50%;background:#197356;vertical-align:.07em;}"
+    },
+    {
+      "name": "Stack Table",
+      "kind": "custom",
+      "refersTo": "table",
+      "description": "Plum table in both themes: fanned +2/+4 cards, the yellow total and a voice hint.",
+      "html": "<section class=\"ds-table\"><div class=\"ds-fan\"><span class=\"ds-fc\" style=\"--a:-10deg;--x:-14px\">+2</span><span class=\"ds-fc ds-fc4\" style=\"--a:4deg;--x:0px\">+4</span><span class=\"ds-fc\" style=\"--a:14deg;--x:14px\">+2</span></div><div class=\"ds-readout\"><h2 class=\"ds-h\">Live stack</h2><p class=\"ds-total\">8</p><p class=\"ds-hint\">Say “Tahir takes”</p></div></section>",
+      "css": ".ds-table{--bone:#f6f1e8;--plum:#2a1037;--table:#3d1c4e;--tangerine:#ff5a1f;--mint:#2ee6a8;--yellow:#ffd23f;--surface:#ede3e9;--text:var(--plum);--muted:#624b69;--line:#806687;--focus:#651a84;--shadow:#0004;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;display:grid;grid-template-columns:1fr minmax(6.75rem,.72fr);align-items:center;gap:.55rem;max-inline-size:22rem;min-block-size:8.6rem;padding:.8rem .7rem;border-radius:18px;background:var(--table);color:var(--bone);box-shadow:inset 0 2px .5rem var(--shadow);}.ds-fan{display:grid;place-items:center;block-size:6.2rem;}.ds-fc{grid-area:1/1;display:grid;place-items:center;inline-size:3.6rem;aspect-ratio:5/7;border:2px solid var(--bone);border-radius:.5rem;background:var(--bone);color:var(--plum);box-shadow:0 .3rem .65rem #0008;font-size:1.125rem;font-weight:800;transform:translateX(var(--x)) rotate(var(--a));}.ds-fc4{background:var(--yellow);}.ds-readout{padding-inline-start:.6rem;border-inline-start:1px solid #a883b2;}.ds-h{margin:0;font-size:1rem;font-weight:800;}.ds-total{margin:0;color:var(--yellow);font-size:3.5rem;font-weight:800;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums lining-nums;}.ds-hint{margin:.35rem 0 0;font-size:1rem;}"
+    },
+    {
+      "name": "Past Games Strip",
+      "kind": "nav",
+      "refersTo": "past-strip",
+      "description": "Link row into the full history, with a muted preview and a chevron.",
+      "html": "<a class=\"ds-strip\" href=\"#history\"><strong>Past games</strong><span class=\"ds-prev\">G14 Tahir · G13 Aqib · G12 Ammad</span></a>",
+      "css": ".ds-strip{--bone:#f6f1e8;--plum:#2a1037;--table:#3d1c4e;--tangerine:#ff5a1f;--mint:#2ee6a8;--yellow:#ffd23f;--surface:#ede3e9;--text:var(--plum);--muted:#624b69;--line:#806687;--focus:#651a84;--shadow:#0004;font-family:\"Bricolage Grotesque\",system-ui,sans-serif;display:grid;grid-template-columns:auto minmax(0,1fr) .55rem;align-items:center;gap:.55rem;min-block-size:54px;padding:.5rem .65rem;border:1px solid var(--line);border-radius:.8rem;color:var(--text);text-decoration:none;transition:box-shadow 180ms ease-out;}.ds-strip strong{font-weight:800;}.ds-strip::after{content:\"\";inline-size:.45rem;block-size:.45rem;border-block-start:2px solid currentColor;border-inline-end:2px solid currentColor;transform:rotate(45deg);}.ds-strip:hover:not(:active){box-shadow:inset 0 0 0 1px currentColor;}.ds-strip:active{box-shadow:inset 0 0 0 2px currentColor;}.ds-strip:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}.ds-prev{color:var(--muted);font-size:.875rem;font-weight:700;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Our Own Deck",
+    "overview": "Stack Up is drawn from an original deck of thick, flat-colour cards laid on a plum table. Each player is one card in their own colour, edged in bone, carrying a giant plum win numeral. The live +2/+4 stack is a small fan of cards on the table between them. The whole surface is read from about 1 m away on a phone lying flat, so the numerals are huge, the colour fields are flat and the chrome is minimal.\n\nThe calm parts stay calm: bone or plum ground, a single heavy grotesque, pills and buttons with thin tinted lines. The drama is kept for the stack. Cards fly onto the fan, and when someone takes the stack the fan flies into that player's card. A four-colour wheel, the one place in the interface where the deck's fourth colour (lilac) appears, plays when a stack lands. Reduced motion replaces all of this with a short fade.\n\nThe deck refuses the familiar four-colour card scheme and any oval logo. Its colours are tangerine, mint, warm yellow and lilac. Its imagery comes from the game's own mechanics (colour cards, +2, +4, taking the stack), never from poker or casino imagery.",
+    "keyCharacteristics": [
+      "Three thick player cards (5px bone edge, 18px corners) in one row, each a full tap target.",
+      "Giant plum tabular numerals sized to be read across a table.",
+      "The plum table is the stage for the stack fan and the yellow stack total.",
+      "Light and dark themes share the same deck: only the ground, the surfaces and the text change.",
+      "One self-hosted variable face, Bricolage Grotesque, from 500 to 800."
+    ],
+    "rules": [
+      {
+        "name": "The Same Deck Rule",
+        "body": "Player card fields, their plum ink and the bone edges are identical in light and dark themes. Only the ground, surfaces, lines and text swap.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plum Table Rule",
+        "body": "The stack table is table plum with bone text in both themes. On a bone page it reads as a dark table set on light paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fourth Seat Rule",
+        "body": "When four deck colours appear together, the fourth is lilac or violet, never blue, and tangerine stays orange, never pure red. Lilac is reserved for effects and selection.",
+        "section": "colors"
+      },
+      {
+        "name": "The Counted Numbers Rule",
+        "body": "Every figure that counts (win numerals, drawn counts, the stack total and game number) uses tabular, lining figures so that roll-up effects and changing values never shift sideways.",
+        "section": "typography"
+      },
+      {
+        "name": "The Leader Lifts Rule",
+        "body": "At rest, only the leading card rises (12px, with a LEADS pill). No other element uses lift to show state; effects may move cards while they play.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give each player a full card in their own deck colour (tangerine, mint, yellow) with plum ink and a 5px bone edge, in both themes.",
+      "Do keep the stack on the table-plum panel and set its total in yellow.",
+      "Do use yellow for the one forward action on a surface (New game, Confirm).",
+      "Do use tabular lining figures for every count.",
+      "Do keep controls at 44px or larger (56px in the toolbar), with 3px focus outlines and inset hover and pressed rings.",
+      "Do draw imagery from the game's own mechanics: colour cards, +2, +4, card backs and taking the stack.",
+      "Do give every effect a reduced-motion fade."
+    ],
+    "donts": [
+      "Don't put red, yellow, green and blue together; the fourth deck colour is lilac or violet.",
+      "Don't use an oval logo, an oval badge or any UNO name or mark on cards or branding.",
+      "Don't use poker or casino imagery: felt green, chips or French-suited decks.",
+      "Don't use lilac outside effects and selection.",
+      "Don't raise any element at rest except the leading card; controls show state with rings and fills, not lift.",
+      "Don't introduce a second typeface."
+    ]
+  }
+}

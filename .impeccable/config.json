@@ -11,6 +11,150 @@
         ],
         "createdAt": "2026-12-09T20:38:40.703Z",
         "reason": "Claude: decision sketch reproduces the dealt catalog world's own cream ground (#F5F1E4, aww2-zoo-gardens-guide-map); not shipping UI"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-12-10T08:32:49.136Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-12-10T08:32:49.482Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-12-10T08:32:49.809Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-12-10T08:32:50.134Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-12-10T08:32:50.517Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-12-10T08:32:50.859Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-12-10T08:32:51.187Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-12-10T08:32:51.499Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-zoo.html"
+        ],
+        "createdAt": "2026-12-10T08:32:51.837Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-zoo.html"
+        ],
+        "createdAt": "2026-12-10T08:32:52.170Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-zoo.html"
+        ],
+        "createdAt": "2026-12-10T08:32:52.562Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-zoo.html"
+        ],
+        "createdAt": "2026-12-10T08:32:52.906Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-12-10T08:32:53.210Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-12-10T08:32:53.519Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-12-10T08:32:53.836Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-12-10T08:32:54.209Z",
+        "reason": "Claude: direction-round decision sketch made before DESIGN.md existed; not shipping UI and not bound by the shipped system"
       }
     ]
   }
