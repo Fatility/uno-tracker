@@ -135,6 +135,9 @@
         transition: border-color var(--micro-duration) ease-out, background-color var(--micro-duration) ease-out,
           box-shadow var(--micro-duration) ease-out, filter var(--micro-duration) ease-out;
       }
+      :root:not(.fx-running) .past-marker::before {
+        transition: transform var(--micro-duration) ease-out;
+      }
       :root:not(.fx-running) #past details[open] .past-content {
         animation: archive-in var(--micro-duration) ease-out;
       }
@@ -163,7 +166,8 @@
       overflow: hidden;
       box-shadow: 0 .38rem .75rem var(--shadow);
       min-block-size: 18.75rem;
-      padding: clamp(2.8rem, 13vw, 3.45rem) .2rem 1.25rem;
+      --card-top: clamp(1.35rem, 6vw, 2.25rem);
+      padding: var(--card-top) .2rem 1.25rem;
       text-align: center;
       font-size: clamp(1.05rem, 5.5vw, 2rem);
       --rim: var(--plum);
@@ -180,7 +184,10 @@
     }
     .card > span { z-index: var(--z-base); }
     .card:not(:focus-visible) { outline: 1px solid var(--line); }
-    .card.is-leading { translate: 0 -12px; }
+    .card.is-leading {
+      padding-block-start: calc(var(--card-top) + 12px);
+      translate: 0 -12px;
+    }
     .lead-tag {
       position: absolute;
       inset-block-start: .65rem;
@@ -198,13 +205,13 @@
     }
     .count {
       align-self: center;
-      font-size: clamp(3.75rem, 20vw, 8.75rem);
+      font-size: clamp(3.75rem, 23vw, 9.25rem);
       font-weight: 800;
       letter-spacing: -.04em;
       line-height: .95;
       font-variant-numeric: tabular-nums lining-nums;
     }
-    .count[data-digits="2"] { font-size: clamp(2.65rem, 12vw, 6.5rem); }
+    .count[data-digits="2"] { font-size: clamp(2.65rem, 13.4vw, 7rem); }
     .count[data-digits="3"] { font-size: clamp(1.75rem, 8vw, 4rem); }
     .count[data-digits="4"] { font-size: clamp(1.25rem, 5vw, 3rem); }
     .draw-count, .fx-draw-number { font: 700 clamp(.85rem, 4.1vw, 1.375rem)/1.4 "Bricolage Grotesque", system-ui, sans-serif; }
@@ -235,6 +242,7 @@
     .stack-fan {
       position: relative;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       place-items: center;
       min-inline-size: 0;
       block-size: 6.2rem;
@@ -243,7 +251,7 @@
     .stack-playing-card {
       display: grid;
       place-items: center;
-      inline-size: clamp(2.35rem, 14.5vw, 4.3rem);
+      inline-size: min(clamp(2.35rem, 14.5vw, 4.3rem), var(--fan-width, 100%));
       aspect-ratio: 5 / 7;
       border: 2px solid var(--bone);
       border-radius: .5rem;
@@ -254,7 +262,7 @@
       font-weight: 800;
       transform: translateX(var(--fan-x, 0)) rotate(var(--fan-angle, 0deg));
     }
-    .stack-art, .stack-art img {
+    .stack-art {
       display: block;
       inline-size: 100%;
       block-size: 100%;
@@ -269,7 +277,7 @@
       border-radius: .55rem;
       transform: rotate(-9deg);
     }
-    .stack-heading { font-size: .85rem; font-weight: 800; }
+    .stack-heading { font-size: 1rem; font-weight: 800; }
     .stack-readout {
       min-inline-size: 0;
       padding-inline-start: .6rem;
@@ -310,7 +318,7 @@
     #past-preview {
       color: var(--muted);
       font-weight: 700;
-      font-size: .79rem;
+      font-size: .875rem;
       display: flex;
       flex-wrap: wrap;
       gap: .1rem .35rem;
@@ -342,7 +350,7 @@
       background: var(--bone);
       color: var(--plum);
     }
-    #mic-state { font-size: .73rem; font-weight: 700; }
+    #mic-state { font-size: .875rem; font-weight: 700; }
     #mic[aria-pressed="true"] #mic-state::before {
       content: "";
       display: inline-block;
@@ -369,10 +377,35 @@
     #past > li { padding-block: .25rem; }
     #past > li + li { border-block-start: 1px solid var(--line); }
     #past summary {
+      display: flex;
+      align-items: baseline;
+      gap: .65rem;
+      list-style: none;
       min-block-size: 44px;
       padding-block: .65rem;
       cursor: pointer;
     }
+    #past summary::-webkit-details-marker { display: none; }
+    .past-marker {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      align-self: center;
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+      border-radius: .3rem;
+      background: var(--plum);
+      color: var(--bone);
+    }
+    .past-marker::before {
+      content: "";
+      inline-size: .43rem;
+      block-size: .43rem;
+      border-block-start: 2px solid currentColor;
+      border-inline-end: 2px solid currentColor;
+      transform: rotate(45deg);
+    }
+    #past details[open] > summary .past-marker::before { transform: rotate(135deg); }
     #past summary strong { font-weight: 800; }
     #past summary time { color: var(--muted); margin-inline-start: .5rem; }
     .past-totals { margin: .1rem 0 .55rem; padding-inline-start: 1.25rem; }
@@ -404,6 +437,7 @@
       :root { --focus: Highlight; }
       .card, .table, .pill { border-color: ButtonText; }
       .player-face, .stack-art { display: none; }
+      .past-marker { color: ButtonText; }
       .tool-icon { background: ButtonText; forced-color-adjust: none; }
       #mic[aria-pressed="true"] #mic-state::before { background: ButtonText; forced-color-adjust: none; }
     }
@@ -499,9 +533,6 @@
       aspect-ratio: 1;
       background: var(--rim);
       mask: url("./assets/cards/take.svg") center / contain no-repeat;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .stack-playing-card { background: var(--plum); }
     }
   </style>
 </head>
@@ -708,7 +739,12 @@
       const ended = new Date(endedAt);
       const time = element("time", ended.toLocaleString());
       time.dateTime = ended.toISOString();
-      summary.append(element("strong", "Game " + number + " · " + result), " ", time);
+      const marker = element("span");
+      marker.className = "past-marker";
+      marker.setAttribute("aria-hidden", "true");
+      const label = element("span");
+      label.append(element("strong", "Game " + number + " · " + result), " ", time);
+      summary.append(marker, label);
 
       const tallies = element("ul");
       tallies.className = "past-totals";
@@ -770,25 +806,23 @@
       if (!total) stackHint.append(" or ", element("q", "plus four"));
       stackHint.append(".");
 
+      const intervals = Math.max(0, stackCards.length - 1);
+      // Leave space at the edges for the rotated cards.
+      stackFan.style.setProperty("--fan-width", (100 / (1.35 + .6 * intervals)) + "%");
       stackFan.replaceChildren(...stackCards.map((amount, i) => {
         const card = element("span");
         const spread = i - (stackCards.length - 1) / 2;
         card.className = "stack-playing-card";
         card.dataset.kind = amount;
-        const art = element("picture");
-        art.className = "stack-art";
-        const reduced = element("source");
-        reduced.media = "(prefers-reduced-motion: reduce)";
-        reduced.srcset = "./assets/cards/back.webp";
         const image = element("img");
+        image.className = "stack-art";
         image.alt = "";
         image.width = 200;
         image.height = 280;
         image.src = "./assets/cards/plus" + amount + ".webp";
-        art.append(reduced, image);
-        card.append(art);
-        card.style.setProperty("--fan-x", (spread * 29) + "px");
-        card.style.setProperty("--fan-angle", (spread * 11) + "deg");
+        card.append(image);
+        card.style.setProperty("--fan-x", (spread * 60) + "%");
+        card.style.setProperty("--fan-angle", (spread * 7) + "deg");
         return card;
       }));
     }
@@ -817,7 +851,7 @@
       game = { ...game, ...next };
       if (game.stack !== previous.stack) {
         clearTimeout(stackTimer);
-        stackCards = action.fx ? [...stackCards, action.fx].slice(-3) : [];
+        stackCards = action.fx ? [...stackCards, action.fx].slice(-5) : [];
         renderStack();
         if (game.stack) {
           stackTimer = setTimeout(() => {

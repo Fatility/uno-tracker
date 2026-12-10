@@ -25,6 +25,14 @@ The desktop and mobile finish captures are in [the Impeccable review folder](../
 - Native dialog and disclosure, keyboard focus, 44 px targets, color contrast and reduced motion follow the applicable GoogleChrome Modern Web Guidance guides `html`, `dialog`, `accordion`, `accessibility` and `motion`. The separate UI/UX Pro Max checks are in [uiux-checklist.txt](uiux-checklist.txt). The approved Our Own Deck direction supplied the palette and typography.
 - The single requested Impeccable detector run reported a colored box-shadow glow. [detect.json](detect.json) preserves the detector’s output. The follow-up changed the elevation shadows to neutral black and removed the blurred effect rim, keeping the solid border. Final screenshots and browser verification use those edits.
 
+## Impeccable finish review, round 1
+
+- The fan shows the five most recent draw cards. Its centres advance by 60% of the rendered card width, and the width contracts as needed to keep the spread inside the table. The +2 and +4 indices were composited from the original numerals in ImageMagick. Both WebPs retain their original alpha and in-file XMP, and their Impeccable prompt sidecars were refreshed.
+- Standard and reduced motion show the same +2 and +4 faces. Reduced motion retains the 250 ms opacity cue. Take flyers still use the card back.
+- The mic state and Past games names render at 14 px on mobile, with a 16 px, weight 800 Live stack label and 16 px body copy. Only the raised leader card reserves extra room for its tag, and all three cards remain the same height.
+- Past games keeps the native disclosure. Its bone chevron rotates for 180 ms during standard motion and changes immediately under reduced motion, following the marker-placement and motion guidance in [Chrome’s accordion guide](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/accordion).
+- The [Edge review log](review-run.txt) checks that every corner index is exposed with two, three and five cards at 320, 390 and 1440 px, under both motion preferences. It also checks the mobile label sizes, equal card heights and keyboard disclosure. [Card evidence](card-assets.txt) records the updated WebPs and a clean Impeccable prompt scan.
+
 ## Verification
 
 - [Node tests](node-test.txt)

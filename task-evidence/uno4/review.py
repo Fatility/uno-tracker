@@ -315,7 +315,7 @@ def checklist(browser, ratios_ok):
     seek(page, 2000)
     reduced_page = page_for(browser, reduced=True, theme="dark")
     stack(reduced_page)
-    reduced_page.wait_for_function("[...document.querySelectorAll('.stack-art img')].every(img => img.currentSrc.endsWith('/back.webp'))")
+    reduced_page.locator('.stack-art').evaluate_all("images => Promise.all(images.map(image => image.decode()))")
     motion = reduced_page.evaluate("""() => ({
         transition: getComputedStyle(document.getElementById("mic")).transitionDuration,
         css: document.getAnimations().filter(a => a instanceof CSSAnimation || a instanceof CSSTransition).length,
@@ -323,10 +323,11 @@ def checklist(browser, ratios_ok):
             time: a.effect.getTiming().duration,
             keys: a.effect.getKeyframes().map(k => Object.keys(k).includes("opacity") && !Object.keys(k).includes("transform")),
         })),
-        back: document.querySelector(".stack-art img").currentSrc.endsWith("/back.webp")
+        faces: [...document.querySelectorAll(".stack-art")].every(image =>
+            image.currentSrc.endsWith("/plus" + image.parentElement.dataset.kind + ".webp"))
     })""")
     reduced_page.close()
-    check(4, "Reduced motion", motion["transition"] == "0s" and motion["css"] == 0 and motion["back"] and
+    check(4, "Reduced motion", motion["transition"] == "0s" and motion["css"] == 0 and motion["faces"] and
           bool(motion["fx"]) and all(x["time"] == 250 and all(x["keys"]) for x in motion["fx"]),
           f"{motion}; see 08-reduced-motion-after.png")
     check(5, "Contrast in both themes", ratios_ok, "computed colors and sampled raster colors in a11y.txt")
@@ -349,7 +350,7 @@ def checklist(browser, ratios_ok):
     icons = page.evaluate("""() => [...document.querySelectorAll(".tool-icon")].every(icon =>
         getComputedStyle(icon).width === "18px" && getComputedStyle(icon).maskImage.includes("/assets/icons/") &&
         getComputedStyle(icon).maskImage.endsWith('.svg")') && icon.getAttribute("aria-hidden") === "true")""")
-    marks = page.evaluate("""() => [...document.querySelectorAll(".card img, .stack-art img")].every(image =>
+    marks = page.evaluate("""() => [...document.querySelectorAll(".card img, .stack-art")].every(image =>
         image.getAttribute("alt") === "")""")
     check(7, "Icon and image semantics", icons and marks,
           "Phosphor decorative 18px SVG masks; text labels on all controls; decorative card alt is empty")
@@ -378,7 +379,7 @@ def checklist(browser, ratios_ok):
     stack(page)
     seek(page, 2000)
     dimensions = page.evaluate("""async () => {
-        const images = [...document.querySelectorAll(".card img, .stack-art img")];
+        const images = [...document.querySelectorAll(".card img, .stack-art")];
         await Promise.all(images.map(image => image.decode()));
         return images.every(image => image.currentSrc.endsWith(".webp") &&
             Number(image.getAttribute("width")) === image.naturalWidth &&
@@ -388,6 +389,105 @@ def checklist(browser, ratios_ok):
     page.close()
     (ROOT / "uiux-checklist.txt").write_text("\n".join(entries) + "\n", encoding="utf-8", newline="\n")
     return all(not item.startswith("FAIL") for item in entries)
+
+
+def finish_fan(browser):
+    """Hit-test both corner marks on every visible card across counts and preferences."""
+    geometry = """async kinds => {
+        const fan = document.querySelector("#stack-fan");
+        const cards = Array.from(fan.querySelectorAll(".stack-playing-card"));
+        const rail = fan.getBoundingClientRect();
+        const decode = await Promise.all(cards.map(async (card, index) => {
+            const image = card.querySelector("img");
+            await image.decode();
+            const bounds = card.getBoundingClientRect();
+            const imageBounds = image.getBoundingClientRect();
+            const transform = new DOMMatrix(getComputedStyle(card).transform);
+            const centreX = imageBounds.left + imageBounds.width / 2;
+            const centreY = imageBounds.top + imageBounds.height / 2;
+            const cornerPoints = [[22, 30], [45, 32], [81, 32], [22, 70], [45, 66], [81, 70]];
+            const visible = cornerPoints.every(([x, y]) => {
+                const dx = image.offsetWidth * (x / 200 - .5);
+                const dy = image.offsetHeight * (y / 280 - .5);
+                const top = document.elementFromPoint(
+                    centreX + transform.a * dx + transform.c * dy,
+                    centreY + transform.b * dx + transform.d * dy
+                );
+                return top?.closest(".stack-playing-card") === card;
+            });
+            return {
+                kind: card.dataset.kind,
+                src: image.currentSrc.endsWith("/plus" + kinds[index] + ".webp"),
+                visible,
+                inside: bounds.left >= rail.left - 1 && bounds.right <= rail.right + 1,
+                width: image.offsetWidth,
+            };
+        }));
+        return { cards: decode, fit: innerWidth === document.documentElement.scrollWidth };
+    }"""
+    kinds = (2, 4, 2, 4, 2)
+    for width in (320, 390, 1440):
+        for reduced in (False, True):
+            page = page_for(browser, width=width, mobile=width < 768, theme="dark", reduced=reduced)
+            page.locator("#mic").click()
+            for index, kind in enumerate(kinds, start=1):
+                say(page, f"plus {'two' if kind == 2 else 'four'}")
+                if index in (2, 3, 5):
+                    seek(page, 2000)
+                    report = page.evaluate(geometry, kinds[:index])
+                    assert report["fit"] and len(report["cards"]) == index, report
+                    for card, amount in zip(report["cards"], kinds[:index], strict=True):
+                        assert card["kind"] == str(amount) and card["src"] and card["visible"] and card["inside"], report
+                    expect(page.locator("#stack-badge")).to_contain_text(f"+{sum(kinds[:index])}")
+                    diam = report["cards"][0]["width"]
+                    preference = "reduced motion" if reduced else "standard motion"
+                    print(f"PASS {width}px / {index} cards / {preference}: every corner index visible, "
+                          f"{diam}px image width, matching faces, total +{sum(kinds[:index])}")
+            page.close()
+
+
+def finish_legibility(browser):
+    for width in (320, 390):
+        page = page_for(browser, width=width, theme="dark")
+        label = page.evaluate("""() => {
+            const css = selector => getComputedStyle(document.querySelector(selector));
+            return {
+                sizes: ["#mic-state", "#stack-title", "#past-preview span"].map(selector => parseFloat(css(selector).fontSize)),
+                weights: ["#stack-title", ".count"].map(selector => css(selector).fontWeight),
+                body: css("body").fontSize,
+                heights: [...document.querySelectorAll(".card")].map(card => card.offsetHeight),
+                space: parseFloat(css(".card.is-leading").paddingBlockStart) - parseFloat(css(".card:not(.is-leading)").paddingBlockStart),
+                tagFits: document.querySelector(".card.is-leading .lead-tag").getBoundingClientRect().bottom <
+                    document.querySelector(".card.is-leading .lead-tag + span").getBoundingClientRect().top,
+            };
+        }""")
+        assert min(label["sizes"]) >= 14 and label["weights"] == ["800", "800"] and label["body"] == "16px", label
+        assert len(set(label["heights"])) == 1 and label["space"] == 12 and label["tagFits"], label
+        print(f"PASS {width}px: mic, Live stack and past-game names {label['sizes']}px, body 16px, equal cards, LEADS fits")
+        page.close()
+
+    for reduced in (False, True):
+        page = page_for(browser, reduced=reduced)
+        summary = page.locator("#past summary").first
+        marker_style = """node => {
+            const css = getComputedStyle(node.querySelector(".past-marker"), "::before");
+            return [css.transform, css.transitionDuration, css.color];
+        }"""
+        before = summary.evaluate(marker_style)
+        summary.focus()
+        summary.press("Enter")
+        expect(page.locator("#past details").first).to_have_attribute("open", "")
+        page.wait_for_function("""before => {
+            const marker = document.querySelector("#past .past-marker");
+            const transform = new DOMMatrix(getComputedStyle(marker, "::before").transform);
+            return transform.a < -.7 && transform.b > .7 &&
+                getComputedStyle(marker, "::before").transform !== before;
+        }""", arg=before[0])
+        after = summary.evaluate(marker_style)
+        assert before[1] == after[1] == ("0s" if reduced else "0.18s")
+        assert before[2] == after[2] == "rgb(246, 241, 232)"
+        print(f"PASS bone disclosure chevron turns from right to down with Enter, duration {after[1]}")
+        page.close()
 
 
 def touch_dialog(page):
@@ -406,6 +506,8 @@ if __name__ == "__main__":
         capture(browser)
         ratios_ok = a11y(browser)
         checklist_ok = checklist(browser, ratios_ok)
+        finish_fan(browser)
+        finish_legibility(browser)
         browser.close()
     if not (ratios_ok and checklist_ok):
         raise SystemExit("A contrast or UI/UX check failed. See the evidence files.")

@@ -1,2 +1,24 @@
 Edge 158.0.4370.61 exact base http://127.0.0.1:8003/ and head http://127.0.0.1:8002/
+PASS 320px / 2 cards / standard motion: every corner index visible, 42px image width, matching faces, total +6
+PASS 320px / 3 cards / standard motion: every corner index visible, 42px image width, matching faces, total +8
+PASS 320px / 5 cards / standard motion: every corner index visible, 36px image width, matching faces, total +14
+PASS 320px / 2 cards / reduced motion: every corner index visible, 42px image width, matching faces, total +6
+PASS 320px / 3 cards / reduced motion: every corner index visible, 42px image width, matching faces, total +8
+PASS 320px / 5 cards / reduced motion: every corner index visible, 36px image width, matching faces, total +14
+PASS 390px / 2 cards / standard motion: every corner index visible, 53px image width, matching faces, total +6
+PASS 390px / 3 cards / standard motion: every corner index visible, 53px image width, matching faces, total +8
+PASS 390px / 5 cards / standard motion: every corner index visible, 47px image width, matching faces, total +14
+PASS 390px / 2 cards / reduced motion: every corner index visible, 53px image width, matching faces, total +6
+PASS 390px / 3 cards / reduced motion: every corner index visible, 53px image width, matching faces, total +8
+PASS 390px / 5 cards / reduced motion: every corner index visible, 47px image width, matching faces, total +14
+PASS 1440px / 2 cards / standard motion: every corner index visible, 65px image width, matching faces, total +6
+PASS 1440px / 3 cards / standard motion: every corner index visible, 65px image width, matching faces, total +8
+PASS 1440px / 5 cards / standard motion: every corner index visible, 65px image width, matching faces, total +14
+PASS 1440px / 2 cards / reduced motion: every corner index visible, 65px image width, matching faces, total +6
+PASS 1440px / 3 cards / reduced motion: every corner index visible, 65px image width, matching faces, total +8
+PASS 1440px / 5 cards / reduced motion: every corner index visible, 65px image width, matching faces, total +14
+PASS 320px: mic, Live stack and past-game names [14, 16, 14]px, body 16px, equal cards, LEADS fits
+PASS 390px: mic, Live stack and past-game names [14, 16, 14]px, body 16px, equal cards, LEADS fits
+PASS bone disclosure chevron turns from right to down with Enter, duration 0.18s
+PASS bone disclosure chevron turns from right to down with Enter, duration 0s
 PASS matched captures, WCAG contrast and all ten UI/UX categories
