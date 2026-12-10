@@ -8,7 +8,7 @@ function createVoiceController({
   onMicChange,
   onMessage,
   getLang = () => "en-IN",
-  setLang,
+  setLang = () => {},
   isVisible,
   isDialogOpen,
   schedule = setTimeout,

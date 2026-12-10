@@ -553,7 +553,7 @@
     </div>
 
     <div class="correction" id="correction" hidden>
-      <p id="heard" aria-hidden="true"></p>
+      <p id="heard"></p>
       <div class="correction-actions" id="correction-actions" hidden>
         <button type="button" data-correction="Aqib">That was <span>Aqib</span></button>
         <button type="button" data-correction="Ammad">That was <span>Ammad</span></button>
@@ -972,7 +972,6 @@
       correction.hidden = true;
       correctionActions.hidden = true;
       heard.textContent = heardStatus.textContent = "";
-      settingsNote.textContent = "";
     }
 
     function applyTranscript(transcripts) {
@@ -1007,6 +1006,7 @@
           if (!transcripts.some((text) => window.parse(text, learned))) {
             pendingAlias = window.learnableAlias(top);
             correctionActions.hidden = pendingAlias === null;
+            if (pendingAlias !== null) settingsNote.textContent = "";
           }
         }
         feedback("Didn’t catch that");

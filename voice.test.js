@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const createVoiceController = require("./voice.js");
 
-function setup({ autoStart = true, autoEnd = true, instantEnd = false } = {}) {
+function setup({ autoStart = true, autoEnd = true, instantEnd = false, provideSetLang = true } = {}) {
   const sessions = [];
   const applied = [];
   const messages = [];
@@ -42,7 +42,7 @@ function setup({ autoStart = true, autoEnd = true, instantEnd = false } = {}) {
     },
     applyTranscript: (transcripts) => applied.push(transcripts),
     getLang: () => lang,
-    setLang,
+    ...(provideSetLang ? { setLang } : {}),
     speakText: (text, end, error, language) => spoken.push({ text, end, error, language }),
     cancelSpeech: () => spoken.push("cancel"),
     onMicChange: (value) => { enabled = value; },
@@ -127,6 +127,15 @@ test("an unsupported language falls back to US once and stops both sessions", ()
   assert.equal(fake.sessions.length, 2);
   assert.equal(fake.isEnabled(), false);
   assert.equal(fake.messages[1], "English (US) isn’t supported on this phone.");
+});
+
+test("an unsupported language stops the mic when no language setter is supplied", () => {
+  const fake = setup({ provideSetLang: false });
+  fake.controller.setEnabled(true);
+  assert.doesNotThrow(() => fake.sessions[0].onerror({ error: "language-not-supported" }));
+  fake.advance(20000);
+  assert.equal(fake.sessions.length, 1);
+  assert.equal(fake.isEnabled(), false);
 });
 
 test("turning the toggle off discards late events and cancels pending restart", () => {

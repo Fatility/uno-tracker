@@ -1,5 +1,6 @@
 """Exercise UNO-5 and capture the same fixture on both local review servers."""
 
+from argparse import ArgumentParser
 from pathlib import Path
 import sys
 from urllib.request import urlopen
@@ -55,6 +56,9 @@ def learning(page):
     say(page, PHRASE)
     scores(page, (0, 0, 0))
     assert_miss(page)
+    assert page.locator("#heard").get_attribute("aria-hidden") is None
+    assert page.locator("[aria-live] #heard").count() == 0
+    print("PASS pending correction exposes the heard text outside the live region")
     for player in ("Aqib", "Ammad", "Tahir"):
         expect(correction(page, player)).to_be_visible()
 
@@ -168,6 +172,10 @@ def storage_failures(page):
     scores(page, (1, 1, 0))
     expect(page.locator("#settings-note")).to_have_text("Couldn’t save that name")
     assert aliases(page) is None
+    page.locator('.card[data-player="Aqib"]').click()
+    scores(page, (2, 1, 0))
+    expect(page.locator("#settings-note")).to_have_text("Couldn’t save that name")
+    print("PASS alias save failure stays visible after another card tap")
     page.evaluate("""(aliasKey) => {
         const remove = Storage.prototype.removeItem;
         Storage.prototype.removeItem = function (key) {
@@ -176,6 +184,7 @@ def storage_failures(page):
         };
     }""", KEY)
     say(page, PHRASE)
+    expect(page.locator("#settings-note")).to_be_empty()
     forget(page).click()
     expect(correction(page)).to_be_hidden()
     expect(page.locator("#settings-note")).to_have_text("Couldn’t forget learned names")
@@ -232,7 +241,7 @@ def storage_event(context, page):
     print("PASS real cross-tab storage events refresh learned names")
 
 
-def capture(context, url, scheme, side):
+def check_review_layout(context, url, scheme, side, *, screenshots):
     context.add_init_script(FIXTURE)
     page = open_app(context, url)
     scores(page, (4, 6, 3))
@@ -244,20 +253,23 @@ def capture(context, url, scheme, side):
             assert button.bounding_box()["height"] >= 44
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     page.evaluate("window.scrollTo(0, 0)")
-    page.screenshot(path=ROOT / "screens" / f"01-miss-{scheme}-{side}.png")
+    if screenshots:
+        page.screenshot(path=ROOT / "screens" / f"01-miss-{scheme}-{side}.png")
     if side == "after":
         correction(page).click()
     else:
         page.locator('.card[data-player="Aqib"]').click()
     scores(page, (5, 6, 3))
     page.evaluate("window.scrollTo(0, 0)")
-    page.screenshot(path=ROOT / "screens" / f"02-win-{scheme}-{side}.png")
+    if screenshots:
+        page.screenshot(path=ROOT / "screens" / f"02-win-{scheme}-{side}.png")
     page.locator(".toolbar").evaluate("node => node.scrollIntoView({ block: 'center' })")
     if side == "after":
         for control in (page.get_by_label("Accent", exact=True), forget(page)):
             assert control.bounding_box()["height"] >= 44
             expect(control).to_be_in_viewport()
-    page.screenshot(path=ROOT / "screens" / f"03-settings-{scheme}-{side}.png")
+    if screenshots:
+        page.screenshot(path=ROOT / "screens" / f"03-settings-{scheme}-{side}.png")
 
 
 def verify_servers():
@@ -275,6 +287,9 @@ def verify_servers():
 
 
 if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--no-screenshots", action="store_true", help="run layout checks without capturing images")
+    args = parser.parse_args()
     verify_servers()
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge")
@@ -295,7 +310,9 @@ if __name__ == "__main__":
                     viewport={"width": 360, "height": 780}, color_scheme=scheme, reduced_motion="reduce"
                 ) as context:
                     context.add_init_script(VOICE)
-                    capture(context, url, scheme, side)
-        print("PASS 12 comparison screenshots at 360 × 780, with 44 px controls and no horizontal overflow")
+                    check_review_layout(context, url, scheme, side, screenshots=not args.no_screenshots)
+        print("PASS 360 × 780 comparison layouts, with 44 px controls and no horizontal overflow")
+        if not args.no_screenshots:
+            print("Saved 12 comparison screenshots")
         assert not errors, errors
         print("PASS no browser console errors")

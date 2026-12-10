@@ -7,6 +7,12 @@
 - The native labelled select and correction buttons, keyboard focus handoff to the scored card, 44 px controls, and existing polite status follow applicable HTML and accessibility guidance. [Legacy scan](uno5/modern-web-guidance.txt) reported three pre-existing array-method suggestions in the Past days code. [GoogleChrome Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), [MDN speech recognition error compatibility](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognitionErrorEvent/error)
 - T3 lists the builder as Codex `gpt-6.2-sol`. Its executed-model field was empty. The delegated run was configured as `full-access` instead of Supervised.
 
+## UNO-5 review round 2 builder evidence
+
+- Applied approved notes 3, 4 and 5 from `f394ce8`. Settings feedback stays visible through ordinary score and mic controls. A new eligible correction clears it, and Forget and accent changes replace or clear it. The visible transcript is available when browsing, and the matching transcript is updated in the existing polite live region. The voice controller handles an unsupported accent when the caller omits the language setter. [Modern Web Guidance on accessible announcements](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/accessibility/accessible-error-announcement.md)
+- [Node test output](uno5/round2-node-test.txt) and [Edge browser smoke output](uno5/round2-browser-smoke.txt) record 65 Node tests and 55 browser checks passing (14 UNO-5 and 41 existing), with zero failures or skips. They cover the missing setter, the alias save error surviving another card tap, and the pending correction transcript’s accessibility markup. Run `python -B task-evidence/uno5/smoke.py --no-screenshots` to repeat the UNO-5 browser checks without capturing images. This round skipped screenshots as requested. Live speech and actual screen-reader announcements remain unverified.
+- The base and head servers remained on ports 8001 and 8002. T3 thread details show provider Codex and model `gpt-6.2-sol`. The executed-model field is empty, and T3 reports this delegated run as `full-access`.
+
 ## UNO-5 review servers and captures
 
 [Base on port 8001](http://127.0.0.1:8001/) serves detached commit `d8c2c40de11aebd6e2b3ab5d5b82eaf1fb142b59`. [Head on port 8002](http://127.0.0.1:8002/) serves the isolated `feat/uno5-names` worktree. Both are loopback-only and require no login. From the head worktree, use separate terminals for the two services.
