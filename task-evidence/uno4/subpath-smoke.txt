@@ -1,0 +1,1 @@
+PASS subpath manifest name, identity, start URL and scope, both decoded PNGs, all thirteen assets, and stack/take effects

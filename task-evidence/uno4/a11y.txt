@@ -1,0 +1,37 @@
+PASS light: text on page = 15.20:1 (minimum 4.5:1)
+PASS light: muted on page = 6.84:1 (minimum 4.5:1)
+PASS light: warning on page = 7.73:1 (minimum 4.5:1)
+PASS light: text on surface = 13.66:1 (minimum 4.5:1)
+PASS light: plum on bone = 15.20:1 (minimum 4.5:1)
+PASS light: plum on yellow = 11.84:1 (minimum 4.5:1)
+PASS light: plum on tangerine = 5.49:1 (minimum 4.5:1)
+PASS light: plum on mint = 10.59:1 (minimum 4.5:1)
+PASS light: bone on table = 12.66:1 (minimum 4.5:1)
+PASS light: yellow on table = 9.86:1 (minimum 3:1)
+PASS light: line on page = 4.48:1 (minimum 3:1)
+PASS light: line on surface = 4.02:1 (minimum 3:1)
+PASS light: focus on page = 9.18:1 (minimum 3:1)
+PASS light: focus on surface = 8.24:1 (minimum 3:1)
+PASS light: plum on actual tangerine central face worst case = 5.25:1
+PASS light: plum on actual mint central face worst case = 10.50:1
+PASS light: plum on actual yellow central face worst case = 11.69:1
+PASS dark: text on page = 15.20:1 (minimum 4.5:1)
+PASS dark: muted on page = 10.20:1 (minimum 4.5:1)
+PASS dark: warning on page = 11.53:1 (minimum 4.5:1)
+PASS dark: text on surface = 12.66:1 (minimum 4.5:1)
+PASS dark: plum on bone = 15.20:1 (minimum 4.5:1)
+PASS dark: plum on yellow = 11.84:1 (minimum 4.5:1)
+PASS dark: plum on tangerine = 5.49:1 (minimum 4.5:1)
+PASS dark: plum on mint = 10.59:1 (minimum 4.5:1)
+PASS dark: bone on table = 12.66:1 (minimum 4.5:1)
+PASS dark: yellow on table = 9.86:1 (minimum 3:1)
+PASS dark: line on page = 5.34:1 (minimum 3:1)
+PASS dark: line on surface = 4.45:1 (minimum 3:1)
+PASS dark: focus on page = 11.84:1 (minimum 3:1)
+PASS dark: focus on surface = 9.86:1 (minimum 3:1)
+PASS dark: plum on actual tangerine central face worst case = 5.25:1
+PASS dark: plum on actual mint central face worst case = 10.50:1
+PASS dark: plum on actual yellow central face worst case = 11.69:1
+Forced-colors keyboard focus: screens/10-forced-colors-after.png.
+Reduced-motion 250 ms fade: screens/08-reduced-motion-after.png and browser-smoke.txt.
+Edge Chromium emulation. Real assistive technology, phone display and microphone were not tested.

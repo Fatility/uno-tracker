@@ -1,0 +1,2 @@
+Edge 158.0.4370.61 exact base http://127.0.0.1:8003/ and head http://127.0.0.1:8002/
+PASS matched captures, WCAG contrast and all ten UI/UX categories

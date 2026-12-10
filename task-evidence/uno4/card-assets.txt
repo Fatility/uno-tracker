@@ -1,0 +1,10 @@
+PASS back.webp: 200 x 280, 6,588 bytes, corner alpha 0, center field min alpha 255, embedded XMP prompt
+PASS face-mint.webp: 255 x 357, 3,098 bytes, corner alpha 0, center field min alpha 255, embedded XMP prompt
+PASS face-tangerine.webp: 255 x 357, 3,380 bytes, corner alpha 0, center field min alpha 255, embedded XMP prompt
+PASS face-yellow.webp: 255 x 357, 2,948 bytes, corner alpha 0, center field min alpha 255, embedded XMP prompt
+PASS plus2.webp: 200 x 280, 5,912 bytes, corner alpha 0, center field min alpha 255, embedded XMP prompt
+PASS plus4.webp: 200 x 280, 5,810 bytes, corner alpha 0, center field min alpha 255, embedded XMP prompt
+PASS composited all six assets on #808080
+PASS composited all six assets on #f6f1e8
+PASS composited all six assets on #2a1037
+SCAN: 6 rasters, 0 missing
