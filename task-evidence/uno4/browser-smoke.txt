@@ -1,4 +1,4 @@
-Edge 158.0.4370.61, http://127.0.0.1:8002/
+Edge 158.0.4370.61, http://localhost:8002/
 PASS voice fallback records one Ammad win with visible and spoken feedback
 PASS conflicting voice alternatives preserve score and history with visible and spoken feedback
 PASS desktop voice scoring, leader, recent wins, and spoken feedback
@@ -36,6 +36,7 @@ PASS corrupt archive stays byte-identical across saves; blocked backup refuses r
 PASS legacy per-game history migrates on load; reset adds wins by local midnight and renders ranked Past days
 PASS the strip shows the three newest of four dates; a single leader stands out through a tie for second
 PASS an archive range error reports that scores are still saved and preserves the record
-PASS 50×200 legacy events (543,557 bytes) migrated to 30 daily summaries in 104.5ms
+PASS an archive range error reports unsaved scores and preserves both in-memory wins and the saved record
+PASS 50×200 legacy events (543,557 bytes) migrated to 30 daily summaries in 103.4ms
 PASS missing card images fall back to the plain card palette with live score and stack text
 PASS no browser console errors

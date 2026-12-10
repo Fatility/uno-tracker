@@ -1,0 +1,18 @@
+UNO-4 post-review fixes
+Base aeac5ee70316d6fae16831bd96162ff678fee2b7
+
+Past days separator gaps in CSS pixels (left / right)
+Viewport    Before            After
+390×844     5.594 / 3.234     3.219 / 3.234
+1440×900    12.797 / 3.516    3.500 / 3.516
+320×844     5.594 / 3.234     3.219 / 3.234
+
+Both dots measured the same at each width in Edge 158.0.4370.61. DOM text
+ranges measured the distance from each dot to its adjacent date text after
+fonts loaded. The remaining difference is one 1/64-pixel layout increment.
+The link description was “8 Dec · 7 Dec · 6 Dec” at all three widths.
+Screenshots at 390×844 and 1440×900 are in screens/post-review.
+
+Node tests passed 54 of 54. Edge smoke passed all 41 checks, including both
+archive range-error messages and preservation of the saved record. The
+subpath suite passed. Browser verification ran in local Edge.

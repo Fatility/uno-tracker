@@ -1,2 +1,1 @@
-Round 2 verification using python -B -u task-evidence/uno2_browser.py subpath
 PASS subpath manifest name, identity, start URL and scope, both decoded PNGs, all thirteen assets, and stack/take effects

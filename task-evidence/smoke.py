@@ -906,6 +906,7 @@ def past_days_strip_and_ranking(browser, errors):
     preview = page.locator("#past-preview")
     expect(preview.locator("time")).to_have_text(["8 Dec", "7 Dec", "6 Dec"])
     assert preview.text_content() == "8 Dec · 7 Dec · 6 Dec"
+    expect(page.get_by_role("link", name="Past days")).to_have_accessible_description("8 Dec · 7 Dec · 6 Dec")
     rows = page.locator("#past > li")
     expect(rows).to_have_count(4)
     expect(rows.nth(0).locator("strong")).to_have_text("Ammad 4")
@@ -915,7 +916,7 @@ def past_days_strip_and_ranking(browser, errors):
     assert rows.evaluate_all("""rows => rows.every(row => {
         const scores = row.querySelector(".past-day-line").getBoundingClientRect();
         const result = row.querySelector(".past-day-result").getBoundingClientRect();
-        return result.top >= scores.bottom && result.left === scores.left;
+        return row.childNodes.length === 2 && result.top >= scores.bottom && result.left === scores.left;
     })""")
     print("PASS the strip shows the three newest of four dates; a single leader stands out through a tie for second")
     page.close()
@@ -937,6 +938,20 @@ def reset_archive_range_error(browser, errors):
     scores(page, (1, 0, 0))
     assert page.evaluate("localStorage.getItem('uno.v2')") == raw
     print("PASS an archive range error reports that scores are still saved and preserves the record")
+
+    page.evaluate("""() => {
+        window.realSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => { throw new Error("Storage full"); };
+    }""")
+    page.locator('[data-player="Ammad"]').click()
+    expect(page.locator("#storage-note")).to_have_text("Not saved")
+    page.evaluate("() => { Storage.prototype.setItem = window.realSetItem; }")
+    confirm_reset(page)
+    expect(page.locator("#status")).to_have_text("Couldn’t start a new game. Scores not saved.")
+    expect(page.locator("#storage-note")).to_have_text("Not saved")
+    scores(page, (1, 1, 0))
+    assert page.evaluate("localStorage.getItem('uno.v2')") == raw
+    print("PASS an archive range error reports unsaved scores and preserves both in-memory wins and the saved record")
     page.close()
 
 

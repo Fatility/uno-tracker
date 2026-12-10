@@ -312,9 +312,9 @@
       font-size: .875rem;
       display: flex;
       flex-wrap: wrap;
-      gap: .1rem .35rem;
+      row-gap: .1rem;
     }
-    #past-preview span { white-space: nowrap; }
+    #past-preview span { white-space: pre; }
     .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
     .toolbar {
       display: grid;
@@ -393,7 +393,7 @@
       .card { min-block-size: 19.5rem; }
       .table { grid-template-columns: 1fr .75fr; min-block-size: 9.4rem; padding-inline: 2.1rem; }
       .past-strip { padding-inline: 1.05rem; }
-      #past-preview { font-size: .95rem; gap: .15rem .8rem; }
+      #past-preview { font-size: .95rem; row-gap: .15rem; }
     }
     @media (max-width: 22rem) {
       .toolbar button { padding-inline: .2rem; font-size: .9rem; }
@@ -619,14 +619,18 @@
     let stackTimer;
     let savedEvents = game.events;
 
+    function hasUnsavedEvents() {
+      return game.events.length !== savedEvents.length ||
+        game.events.some((event, index) => event !== savedEvents[index]);
+    }
+
     function loadScores({ initial = false, force = false } = {}) {
       let droppedUnsaved = false;
       try {
         const record = load(localStorage, { backupInvalid: initial, migratePast: initial });
         if (!initial && !force && record.raw === game.raw) return;
         fx.clear();
-        droppedUnsaved = game.events.length !== savedEvents.length ||
-          game.events.some((event, index) => event !== savedEvents[index]);
+        droppedUnsaved = hasUnsavedEvents();
         game = { ...record, stack: game.stack };
         savedEvents = record.events;
         storageNote.textContent = record.invalid ? "Saved scores are invalid. Starting at zero." : "";
@@ -734,7 +738,7 @@
       result.className = "past-day-result";
       const item = element("li");
       item.className = "past-day";
-      item.append(line, " ", result);
+      item.append(line, result);
       return item;
     }
 
@@ -836,7 +840,7 @@
       } catch (error) {
         if (error instanceof StaleWrite) handleStale();
         else if (error instanceof BackupFailed) status.textContent = "Couldn’t back up past days. New game not started.";
-        else if (error instanceof RangeError) status.textContent = "Couldn’t start a new game. Scores are still saved.";
+        else if (error instanceof RangeError && !hasUnsavedEvents()) status.textContent = "Couldn’t start a new game. Scores are still saved.";
         else status.textContent = "Couldn’t start a new game. Scores not saved.";
         return;
       }
