@@ -73,7 +73,8 @@ def voice_alternatives(browser, errors):
     attach_errors(page, errors)
     load(page)
     scores(page, (0, 0, 0))
-    page.get_by_role("button", name="Mic", exact=True).click()
+    mic = page.get_by_role("button", name="Mic", exact=True)
+    mic.click()
     status = page.locator("#status")
     recent = page.locator("#recent li")
     expect(page.locator(".status")).to_have_attribute("aria-live", "polite")
@@ -88,14 +89,20 @@ def voice_alternatives(browser, errors):
 
     history = page.evaluate("localStorage.getItem('uno.v2')")
     assert history is not None
+    previous_status = status.text_content()
+    spoken = page.evaluate("testSpeech.spoken")
     say(page, ["undo", "Ahmed"])
     scores(page, (0, 1, 0))
     expect(recent).to_have_text(["Ammad won"])
     assert page.evaluate("localStorage.getItem('uno.v2')") == history
-    expect(status).to_be_visible()
-    expect(status).to_have_text("Didn’t catch that")
-    assert page.evaluate("testSpeech.spoken") == ["Ammad: 1 win", "Didn’t catch that"]
-    print("PASS conflicting voice alternatives preserve score and history with visible and spoken feedback")
+    assert status.text_content() == previous_status
+    assert page.evaluate("testSpeech.spoken") == spoken
+    expect(mic).to_have_attribute("aria-pressed", "true")
+    say(page, "Tahir wins")
+    scores(page, (0, 1, 1))
+    expect(recent).to_have_text(["Tahir won", "Ammad won"])
+    assert page.evaluate("testSpeech.spoken") == [*spoken, "Tahir: 1 win"]
+    print("PASS conflicting voice alternatives are silent, preserve scores and history, and leave Mic ready for Tahir’s win")
     page.close()
 
 
@@ -118,14 +125,26 @@ def desktop(browser, errors):
 
     say(page, "score")
     scoreboard = "Aqib 0 wins, drew 0. Ammad 2 wins, drew 0. Tahir 1 win, drew 0"
-    expect(page.locator("#status")).to_have_text(scoreboard)
+    status = page.locator("#status")
+    expect(status).to_have_text(scoreboard)
     assert page.evaluate("testSpeech.spoken.at(-1)") == scoreboard
+    history = page.evaluate("localStorage.getItem('uno.v2')")
+    previous_status = status.text_content()
+    spoken = page.evaluate("testSpeech.spoken")
     say(page, "Ammad one Ammad one")
-    expect(page.locator("#status")).to_have_text("Didn’t catch that")
-    assert page.evaluate("testSpeech.spoken.at(-1)") == "Didn’t catch that"
+    assert status.text_content() == previous_status
+    assert page.evaluate("testSpeech.spoken") == spoken
     scores(page, (0, 2, 1))
-    print("PASS score command and unrecognized phrase feedback")
+    expect(page.locator("#recent li")).to_have_text(["Tahir won", "Ammad won", "Ammad won"])
+    assert page.evaluate("localStorage.getItem('uno.v2')") == history
+    expect(mic).to_have_attribute("aria-pressed", "true")
+    say(page, "Tahir wins")
+    scores(page, (0, 2, 2))
+    assert page.evaluate("testSpeech.spoken") == [*spoken, "Tahir: 2 wins"]
+    print("PASS the score command speaks and an unrecognized phrase is silent, preserves scores and history, and leaves Mic ready for Tahir’s win")
 
+    say(page, "undo")
+    scores(page, (0, 2, 1))
     say(page, "undo")
     scores(page, (0, 2, 0))
     page.reload(wait_until="networkidle")

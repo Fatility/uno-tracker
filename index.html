@@ -922,7 +922,6 @@
         feedback(players.map((player) =>
           `${player} ${winText(counts[player].wins)}, drew ${counts[player].drawn}`).join(". "));
       } else if (result?.cmd === "new") openReset();
-      else feedback("Didn’t catch that");
     }
 
     const voice = window.createVoiceController({
