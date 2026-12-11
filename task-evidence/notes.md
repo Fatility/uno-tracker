@@ -1,3 +1,33 @@
+# UNO-5 builder evidence
+
+- An eligible voice miss shows the top transcript and three correction buttons. A correction uses the same win path as a card tap and saves the alias after the win is accepted. A stale score rejects both. Alias storage is separate from scores and updates across tabs.
+- The accent picker defaults to English (India), applies to the next recognition session and utterance, and saves its selection. An unsupported accent switches the picker to English (US) and leaves Mic off.
+- [Node](uno5/node-test.txt) recorded 64 passes. [UNO-5 browser smoke](uno5/browser-smoke.txt) recorded 12 passes. The [existing browser suite](uno5/regression-smoke.txt) recorded 41 passes. All three final runs exited successfully. They cover local Edge, injected recognition and synthesis, and isolated test data. Physical Android Chrome speech, assistive-technology announcements, and other browser engines remain unverified.
+- The first desktop regression run caught a layout interaction. A new row below the toolbar let Edge scroll far enough to place the target card’s centre off-screen, where the existing animation shows a stationary cue. Settings now share the toolbar row at wide widths. The unchanged animation suite passed after this layout adjustment. The baseline’s split Mic label at 360 px is visible in both sets of captures.
+- The native labelled select and correction buttons, keyboard focus handoff to the scored card, 44 px controls, and existing polite status follow applicable HTML and accessibility guidance. [Legacy scan](uno5/modern-web-guidance.txt) reported three pre-existing array-method suggestions in the Past days code. [GoogleChrome Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), [MDN speech recognition error compatibility](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognitionErrorEvent/error)
+- T3 lists the builder as Codex `gpt-6.2-sol`. Its executed-model field was empty. The delegated run was configured as `full-access` instead of Supervised.
+
+## UNO-5 review round 2 builder evidence
+
+- Applied approved notes 3, 4 and 5 from `f394ce8`. Settings feedback stays visible through ordinary score and mic controls. A new eligible correction clears it, and Forget and accent changes replace or clear it. The visible transcript is available when browsing, and the matching transcript is updated in the existing polite live region. The voice controller handles an unsupported accent when the caller omits the language setter. [Modern Web Guidance on accessible announcements](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/accessibility/accessible-error-announcement.md)
+- [Node test output](uno5/round2-node-test.txt) and [Edge browser smoke output](uno5/round2-browser-smoke.txt) record 65 Node tests and 55 browser checks passing (14 UNO-5 and 41 existing), with zero failures or skips. They cover the missing setter, the alias save error surviving another card tap, and the pending correction transcript’s accessibility markup. Run `python -B task-evidence/uno5/smoke.py --no-screenshots` to repeat the UNO-5 browser checks without capturing images. This round skipped screenshots as requested. Live speech and actual screen-reader announcements remain unverified.
+- The base and head servers remained on ports 8001 and 8002. T3 thread details show provider Codex and model `gpt-6.2-sol`. The executed-model field is empty, and T3 reports this delegated run as `full-access`.
+
+## UNO-5 review servers and captures
+
+[Base on port 8001](http://127.0.0.1:8001/) serves detached commit `d8c2c40de11aebd6e2b3ab5d5b82eaf1fb142b59`. [Head on port 8002](http://127.0.0.1:8002/) serves the isolated `feat/uno5-names` worktree. Both are loopback-only and require no login. From the head worktree, use separate terminals for the two services.
+
+```powershell
+$uno5Base = Join-Path $env:TEMP 'uno-tracker-UNO-5-base'
+python -m http.server 8001 --bind 127.0.0.1 --directory "$uno5Base"
+```
+
+```powershell
+python -m http.server 8002 --bind 127.0.0.1
+```
+
+If the detached worktree is missing, recreate it once with `git worktree add --detach "$uno5Base" d8c2c40`. Run `python -B task-evidence/uno5/smoke.py` from the head worktree to repeat the checks and capture the [12 before and after screenshots](uno5/screens/). The harness uses fresh browser contexts, the same UNO-4 fixture and fake recognizer, and a 360 × 780 viewport in each theme. For the win comparison it uses a card tap on base and the correction button on head to reach the same score.
+
 # UNO-1 builder evidence
 
 - Node 24.4.1 ran 13 unit tests, all passing. Headless Microsoft Edge 158.0.4370.61 passed ten browser smoke checks. A separate localhost fixture also passed scoring, manifest resolution, and icon loading under `/uno-tracker/`.

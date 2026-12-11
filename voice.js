@@ -7,6 +7,8 @@ function createVoiceController({
   applyTranscript,
   onMicChange,
   onMessage,
+  getLang = () => "en-IN",
+  setLang = () => {},
   isVisible,
   isDialogOpen,
   schedule = setTimeout,
@@ -99,7 +101,8 @@ function createVoiceController({
     const active = () => session === current && !current.stopping && ready();
     recognizer.continuous = false;
     recognizer.interimResults = false;
-    recognizer.lang = "en-US";
+    const lang = getLang();
+    recognizer.lang = lang;
     recognizer.maxAlternatives = 5;
     function failedQuickly() {
       return !current.consumed && now() - current.startedAt < rapidEnd;
@@ -131,6 +134,16 @@ function createVoiceController({
     };
     recognizer.onerror = ({ error }) => {
       if (!active()) return;
+      if (error === "language-not-supported") {
+        setEnabled(false);
+        if (lang !== "en-US") {
+          setLang("en-US");
+          onMessage("This accent isn’t supported on this phone. Switched to English (US).");
+        } else {
+          onMessage("English (US) isn’t supported on this phone.");
+        }
+        return;
+      }
       if (error === "not-allowed" || error === "service-not-allowed") {
         setEnabled(false);
         onMessage("Allow microphone access in your browser’s site settings, then tap Mic again.");
@@ -201,7 +214,7 @@ function createVoiceController({
     // Some engines never dispatch end/error for a queued utterance.
     current.timer = schedule(() => finish(true), Math.max(4000, 180 * text.length));
     try {
-      speakText(text, () => finish(), () => finish());
+      speakText(text, () => finish(), () => finish(), getLang());
     } catch {
       finish();
     }

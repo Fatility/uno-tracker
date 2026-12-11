@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const createVoiceController = require("./voice.js");
 
-function setup({ autoStart = true, autoEnd = true, instantEnd = false } = {}) {
+function setup({ autoStart = true, autoEnd = true, instantEnd = false, provideSetLang = true } = {}) {
   const sessions = [];
   const applied = [];
   const messages = [];
@@ -14,6 +14,8 @@ function setup({ autoStart = true, autoEnd = true, instantEnd = false } = {}) {
   let visible = true;
   let dialogOpen = false;
   let now = 0;
+  let lang = "en-IN";
+  const setLang = (value) => { lang = value; };
   const controller = createVoiceController({
     createRecognizer() {
       const recognizer = {
@@ -39,7 +41,9 @@ function setup({ autoStart = true, autoEnd = true, instantEnd = false } = {}) {
       return recognizer;
     },
     applyTranscript: (transcripts) => applied.push(transcripts),
-    speakText: (text, end, error) => spoken.push({ text, end, error }),
+    getLang: () => lang,
+    ...(provideSetLang ? { setLang } : {}),
+    speakText: (text, end, error, language) => spoken.push({ text, end, error, language }),
     cancelSpeech: () => spoken.push("cancel"),
     onMicChange: (value) => { enabled = value; },
     onMessage: (message) => messages.push(message),
@@ -67,7 +71,7 @@ function setup({ autoStart = true, autoEnd = true, instantEnd = false } = {}) {
   }
 
   return {
-    controller, sessions, applied, messages, spoken, advance,
+    controller, sessions, applied, messages, spoken, advance, setLang,
     isEnabled: () => enabled,
     showDialog(value) {
       dialogOpen = value;
@@ -87,12 +91,51 @@ test("a one-result session consumes one final result and ignores interim and rep
   const [session] = fake.sessions;
   assert.equal(session.continuous, false);
   assert.equal(session.interimResults, false);
-  assert.equal(session.lang, "en-US");
+  assert.equal(session.lang, "en-IN");
   assert.equal(session.maxAlternatives, 5);
   session.result("Ammad", false);
   session.result(["Bilal", "Ammad one", "Ahmed"]);
   session.result("Ammad one");
   assert.deepEqual(fake.applied, [["Bilal", "Ammad one", "Ahmed"]]);
+});
+
+test("the language is read for each new session and utterance", () => {
+  const fake = setup();
+  fake.controller.setEnabled(true);
+  fake.setLang("en-GB");
+  assert.equal(fake.sessions[0].lang, "en-IN");
+  fake.controller.speak("Aqib won");
+  assert.equal(fake.spoken[0].language, "en-GB");
+  fake.spoken[0].end();
+  fake.advance();
+  assert.equal(fake.sessions[1].lang, "en-GB");
+});
+
+test("an unsupported language falls back to US once and stops both sessions", () => {
+  const fake = setup();
+  fake.setLang("en-GB");
+  fake.controller.setEnabled(true);
+  fake.sessions[0].onerror({ error: "language-not-supported" });
+  fake.advance(20000);
+  assert.equal(fake.sessions.length, 1);
+  assert.equal(fake.isEnabled(), false);
+  assert.deepEqual(fake.messages, ["This accent isn’t supported on this phone. Switched to English (US)."]);
+  fake.controller.setEnabled(true);
+  assert.equal(fake.sessions[1].lang, "en-US");
+  fake.sessions[1].onerror({ error: "language-not-supported" });
+  fake.advance(20000);
+  assert.equal(fake.sessions.length, 2);
+  assert.equal(fake.isEnabled(), false);
+  assert.equal(fake.messages[1], "English (US) isn’t supported on this phone.");
+});
+
+test("an unsupported language stops the mic when no language setter is supplied", () => {
+  const fake = setup({ provideSetLang: false });
+  fake.controller.setEnabled(true);
+  assert.doesNotThrow(() => fake.sessions[0].onerror({ error: "language-not-supported" }));
+  fake.advance(20000);
+  assert.equal(fake.sessions.length, 1);
+  assert.equal(fake.isEnabled(), false);
 });
 
 test("turning the toggle off discards late events and cancels pending restart", () => {

@@ -1,0 +1,42 @@
+Edge 158.0.4370.61, http://127.0.0.1:8005/
+PASS voice fallback records one Ammad win with visible and spoken feedback
+PASS conflicting voice alternatives are silent, preserve scores and history, and leave Mic ready for Tahir’s win
+PASS desktop voice scoring, leader, recent wins, and spoken feedback
+PASS the score command speaks and an unrecognized phrase is silent, preserves scores and history, and leaves Mic ready for Tahir’s win
+PASS voice undo and reload persistence
+PASS card tap and spoken tally
+PASS voice and button reset, Cancel-first focus, Cancel, Escape, Confirm, and reset persistence
+PASS 360px light/dark layout, 320px reflow, and 44px touch targets
+PASS +2, named +2, +4, take commits one draw of eight, gives drew 14, retains focus and uses no speech
+PASS draw persistence, spoken score with draws, draw undo, and reload after undo
+PASS empty take leaves the saved count and effect resources unchanged
+PASS take interrupted by replacement and undo cleans up while preserving committed counts
+PASS five rapid replacements and clear release all temporary resources
+PASS preference change cancels motion and reduced-motion +4 and take use only 250 ms opacity
+PASS win, reload, and reset opening clear effect resources and reset confirms scores
+PASS empty-stack cancel preserves the in-flight take and reports No stack to clear
+PASS visible take count never decreases [6, 6, 6, 6, 10, 14, 14, 14]; accessible draw total stays at 14
+PASS ?fxtest=1 alone leaves normal stack animation and cleanup running
+PASS 320px scrolled geometry, DPR cap and transform reset, offscreen cue, scroll, resize and hidden cleanup
+PASS unavailable WAAPI or canvas preserves saved scores, static values and live status
+PASS named wild draw four shows the +4 wild overlay and Stack +4 badge
+PASS first voice undo clears the stack and preserves saved events, second undo removes the event
+PASS keyboard activation of Undo clears a stack with no events and retains focus
+PASS stop and cancel report No stack to clear on an empty stack
+PASS stack expiry uses two minutes from the latest contribution and releases effect resources
+PASS malformed v2 storage backed up once across reload, and failed save retains in-memory wins
+PASS unavailable microphone, visible keyboard focus, and keyboard scoring
+PASS v1 wins migrate to v2, archive on first reset and stay archived through reload
+PASS manifest start and scope resolution, PNG sizes, and Apple touch icon
+PASS failed reset preserves scores and original stack expiry; retry archives once, Undo stays local, archive reflows at 320px
+PASS empty reset clears a pending stack without creating an archive
+PASS two tabs synchronize scores and archives while preserving a local stack; a stale action is refused
+PASS a storage event reports dropped unsaved scores and keeps feedback for an already undone change
+PASS corrupt archive stays byte-identical across saves; blocked backup refuses reset and recovery keeps the original
+PASS legacy per-game history migrates on load; reset adds wins by local midnight and renders ranked Past days
+PASS the strip shows the three newest of four dates; a single leader stands out through a tie for second
+PASS an archive range error reports that scores are still saved and preserves the record
+PASS an archive range error reports unsaved scores and preserves both in-memory wins and the saved record
+PASS 50×200 legacy events (543,557 bytes) migrated to 30 daily summaries in 99.0ms
+PASS missing card images fall back to the plain card palette with live score and stack text
+PASS no browser console errors

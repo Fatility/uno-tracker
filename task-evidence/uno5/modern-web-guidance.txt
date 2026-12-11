@@ -1,0 +1,17 @@
+Modern Web Guidance legacy-scan — .
+Found 3 modernization opportunities across 1 guide (scanned 38 guides with deterministic rules; ~20% of the guidance corpus):
+Note: Static analysis results are provisional — verify against the Keep/Drop criteria below.
+Skipped 5 docs and test files (pass --include-docs-and-tests to scan).
+
+* js (3 findings)
+  Replace shallow-copy array sorting, reversing, and reverse search with toSorted(), toReversed(), findLast(), and findLastIndex().
+  Keep when: Array (or TypedArray via .slice()) copied via [...arr], arr.slice(), arr.slice(0), or arr.concat()
+  Drop when: Spread [...x] on non-Array iterable (Set, Map, NodeList, HTMLCollection, DOMTokenList, FileList, arguments, s…
+  - game.js:83
+    return [...days].sort((first, second) => first.day.localeCompare(second.day)).s…
+  - index.html:788
+    const ranked = [...players].sort((first, second) => wins[second] - wins[first]);
+  - index.html:807
+    const days = game.pastInvalid ? [] : [...game.past].reverse();
+
+Retrieve a guide: npx modern-web-guidance retrieve <guide-id>
